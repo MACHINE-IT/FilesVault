@@ -1,0 +1,41 @@
+{
+  "name": "@lifevault/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch --exec \"node --env-file-if-exists=.env\"",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+  },
+  "dependencies": {
+    "@lifevault/shared": "workspace:*",
+    "@nestjs/common": "12.7.3",
+    "@nestjs/core": "12.7.3",
+    "@nestjs/mongoose": "12.0.2",
+    "@nestjs/platform-express": "12.7.3",
+    "@nestjs/swagger": "12.1.3",
+    "@nestjs/throttler": "6.8.0",
+    "helmet": "9.0.0",
+    "mongoose": "9.13.6",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "12.0.15",
+    "@nestjs/schematics": "12.0.17",
+    "@nestjs/testing": "12.7.3",
+    "@types/express": "5.0.6",
+    "@types/supertest": "7.2.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "mongodb-memory-server-core": "12.1.0",
+    "supertest": "7.3.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

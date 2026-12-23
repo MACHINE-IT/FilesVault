@@ -1,0 +1,40 @@
+node_modules
+dist
+.next
+.turbo
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets and local config: never commit
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log
+
+# keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+credentials.json
+service-account*.json
+
+# editor, OS and tooling local state
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
+Thumbs.db
+
+# package manager and test debris
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+*.tgz
