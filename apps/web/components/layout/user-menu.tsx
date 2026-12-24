@@ -1,14 +1,18 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { LogOut, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { clearExpanded } from '@/features/vault/expanded-folders';
 import { useProfile } from '@/features/account/hooks';
+import { signOut } from '@/features/auth/api';
+import { leaveTo } from '@/lib/navigate';
 
 export function UserMenu() {
   const profile = useProfile().data;
+  const [leaving, setLeaving] = useState(false);
   const initials = (profile?.name ?? '')
     .split(' ')
     .filter(Boolean)
@@ -34,10 +38,17 @@ export function UserMenu() {
             <Settings aria-hidden /> Settings
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/login" onClick={clearExpanded}>
-            <LogOut aria-hidden /> Sign out
-          </Link>
+        <DropdownMenuItem
+          disabled={leaving}
+          onSelect={(e) => {
+            e.preventDefault();
+            setLeaving(true);
+            clearExpanded();
+            // A full page load, not a client navigation: it also empties every in-memory copy of the person's data.
+            void signOut().finally(() => leaveTo('/login'));
+          }}
+        >
+          <LogOut aria-hidden /> {leaving ? 'Signing out…' : 'Sign out'}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

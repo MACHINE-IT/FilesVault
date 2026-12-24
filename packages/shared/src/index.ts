@@ -1,3 +1,4 @@
+export * from './auth.js';
 export * from './categories.js';
 export * from './constants.js';
 export * from './errors.js';

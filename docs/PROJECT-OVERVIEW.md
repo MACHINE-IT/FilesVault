@@ -123,14 +123,15 @@ The full list, item by item, is in [FEATURE-CHECKLIST.md](FEATURE-CHECKLIST.md).
 - Monorepo foundation: `apps/web`, `apps/api`, `packages/shared`.
 - API skeleton: Helmet, CORS, rate limit baseline, error filter, env validation, health endpoint at `/api/v1/health`, Mongo connection.
 - Shared package: ids, categories and metadata schemas, folder and document rules (tags, notes, names, reminders), limits, error shape.
-- Folder tree backend: schema, indexes and an owner-scoped service (`apps/api/src/modules/folders`), tested on a real MongoDB. Not connected to `AppModule` yet: its routes need a signed-in user.
-- Web UI on **sample data**: every Phase 1 screen except sign-in. Dashboard, folders (cards on the Folders page, one tree of subfolders and documents inside each; create in place, rename, move, delete, restore), documents (upload, preview, download, edit, move, replace with versions, tags, notes, sort and filter), trash, search, reminders, activity log, settings (profile, password, devices, export, delete account), error pages, light and dark themes, phone layout.
+- Folder tree backend: schema, indexes, owner-scoped service and routes (`/api/v1/folders`), tested on a real MongoDB. The web pages do not call these routes yet (see the next section).
+- **Accounts, for real** (Better Auth, Argon2id): sign-up with name, email and password, email confirmation, sign-in, sign-out, forgot and reset password, 2FA with an authenticator app and recovery codes, lockout after 5 wrong passwords, signed-in devices list, change password, export, delete account, 7 starter folders for each new account. The API refuses every request without a session unless a route is marked `@Public()`, checks the browser origin on every change, and enforces password re-entry for sensitive actions on the server. Emails are printed in the API terminal until Resend is added at the end of the project.
+- Web UI: every Phase 1 screen. The sign-in screens and Settings use the real API. The vault pages run on **sample data**: Dashboard, folders (cards on the Folders page, one tree of subfolders and documents inside each; create in place, rename, move, delete, restore), documents (upload, preview, download, edit, move, replace with versions, tags, notes, sort and filter), trash, search, reminders, activity log, settings (profile, password, devices, export, delete account), error pages, light and dark themes, phone layout.
 
 ### How the sample data works
 
-`apps/web/features/vault/mock-db.ts` holds everything in memory. `features/vault/api.ts` and `features/account/api.ts` are the only files that read it, apart from tests. **A page reload resets it.** To connect the backend, replace the functions in those two files with calls to `/api/v1`.
+The vault pages (dashboard, folders, documents, trash, activity, reminders) still read `apps/web/features/vault/mock-db.ts`, which holds everything in memory. `features/vault/api.ts` is the only file that reads it, apart from tests. **A page reload resets it.** Folders hold documents and documents need file storage, so the vault is connected in one step when documents and R2 are built: replace the functions in `features/vault/api.ts` with calls to `/api/v1`.
 
-The password prompts are a stand-in: any password is accepted except `wrong`. They protect nothing until the API checks them.
+Accounts are already real: `features/account/api.ts` and `features/auth/api.ts` call the API and Better Auth. The password prompt for sensitive actions is checked by the server (`POST /api/v1/me/verify-password`).
 
 ### Behaviour the backend must keep
 
@@ -144,13 +145,14 @@ The password prompts are a stand-in: any password is accepted except `wrong`. Th
 
 ### Not built yet
 
-- UI: sign-up, login, email verification, forgot and reset password, route protection, 2FA.
-- Backend: Better Auth, folder routes, the other database schemas and feature modules, R2 storage, reminder jobs and email, audit log.
-- Operations: CI, secret and code scanning, Content Security Policy, deployment.
+- Web vault connected to the API (folders, documents, trash, activity), planned together with documents.
+- Backend: the other database schemas and feature modules, R2 storage, reminder jobs, Resend for real email, audit log (login and failed-login records).
+- Google sign-in is built but untested: it needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+- Operations: CI, secret and code scanning, deployment.
 
 ## 6. Suggested build order
 
-1. Database connection check, then Better Auth with the global guard and `@Public()`, plus the auth screens.
+1. ~~Better Auth with the global guard and `@Public()`, plus the auth screens.~~ Done.
 2. The remaining database schemas and indexes per `docs/database-guidelines.md`.
 3. Folder and document APIs, then the storage provider and presigned upload and download with size and quota limits.
 4. Connect the web app: folders, documents, versions, trash.
@@ -159,8 +161,7 @@ The password prompts are a stand-in: any password is accepted except `wrong`. Th
 
 ### Open decisions
 
-- Is 2FA part of Phase 1?
-- Which fields does sign-up collect?
+- None right now. Decided: 2FA is in Phase 1; sign-up collects name, email and password (12 or more characters); Resend email is added at the end of the project.
 
 ## 7. How we work
 

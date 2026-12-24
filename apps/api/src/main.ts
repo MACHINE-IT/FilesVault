@@ -1,32 +1,17 @@
-import { VersioningType } from '@nestjs/common';
+import type { NestApplicationOptions } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import helmet from 'helmet';
-import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
+import { configureApp } from './app.setup.js';
 import { loadEnv } from './config/env.js';
 
 async function bootstrap() {
   const env = loadEnv();
-  const app = await NestFactory.create<NestExpressApplication>(
-    (await import('./app.module.js')).AppModule,
-  );
-
-  // Render/Vercel sit behind one proxy hop: needed for correct client IPs (rate limiting) and secure cookies.
-  app.set('trust proxy', 1);
-  app.disable('x-powered-by');
-
-  app.use(helmet());
-  app.enableCors({
-    origin: env.WEB_ORIGIN,
-    credentials: true,
-    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
-  });
-
-  app.setGlobalPrefix('api');
-  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
-  app.useGlobalFilters(new AllExceptionsFilter());
-  app.enableShutdownHooks();
+  // Better Auth reads its own request bodies, see app.setup.ts. Nest types these options as a class, hence the rule exception.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
+  const options: NestApplicationOptions = { bodyParser: false };
+  const app = await NestFactory.create<NestExpressApplication>((await import('./app.module.js')).AppModule, options);
+  configureApp(app, env);
 
   if (env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder().setTitle('LifeVault API').setVersion('1').build();

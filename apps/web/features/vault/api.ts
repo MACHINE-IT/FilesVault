@@ -41,7 +41,20 @@ import { daysUntil, expiryState } from '@/lib/format';
 
 export class ApiError extends Error {
   constructor(
-    public readonly code: 'NOT_FOUND' | 'QUOTA_EXCEEDED' | 'FILE_TOO_LARGE' | 'UNSUPPORTED_TYPE' | 'ABORTED' | 'INVALID_INPUT' | 'WRONG_PASSWORD',
+    public readonly code:
+      | 'NOT_FOUND'
+      | 'QUOTA_EXCEEDED'
+      | 'FILE_TOO_LARGE'
+      | 'UNSUPPORTED_TYPE'
+      | 'ABORTED'
+      | 'INVALID_INPUT'
+      | 'WRONG_PASSWORD'
+      | 'UNAUTHENTICATED'
+      | 'REAUTH_REQUIRED'
+      | 'RATE_LIMITED'
+      | 'ACCOUNT_LOCKED'
+      | 'NETWORK'
+      | 'SERVER',
     message: string,
   ) {
     super(message);

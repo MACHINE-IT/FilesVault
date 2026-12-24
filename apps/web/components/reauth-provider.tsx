@@ -1,11 +1,14 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { verifyPassword } from '@/features/account/api';
+import { accountKeys } from '@/features/account/hooks';
+import type { MeDto } from '@lifevault/shared';
 
 /** How long a password check counts as "fresh" (docs/frontend-design-guidelines.md, "Re-authentication"). */
 const FRESH_MS = 5 * 60_000;
@@ -28,18 +31,22 @@ export function ReauthProvider({ children }: { children: React.ReactNode }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
+  const qc = useQueryClient();
+  // Read from what Settings already loaded. This provider wraps the sign-in screens too, so it must not fetch by itself.
+  const [hasPassword, setHasPassword] = useState(true);
   const freshUntil = useRef(0);
   const settle = useRef<((ok: boolean) => void) | null>(null);
 
   const confirm = useCallback((why: string) => {
     if (Date.now() < freshUntil.current) return Promise.resolve(true);
+    setHasPassword(qc.getQueryData<MeDto>(accountKeys.profile)?.hasPassword ?? true);
     setPassword('');
     setError('');
     setReason(why);
     return new Promise<boolean>((resolve) => {
       settle.current = resolve;
     });
-  }, []);
+  }, [qc]);
 
   const value = useMemo(() => ({ confirm }), [confirm]);
 
@@ -51,7 +58,7 @@ export function ReauthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function submit() {
-    if (!password) {
+    if (hasPassword && !password) {
       setError('Enter your password.');
       return;
     }
@@ -60,8 +67,8 @@ export function ReauthProvider({ children }: { children: React.ReactNode }) {
       await verifyPassword(password);
       freshUntil.current = Date.now() + FRESH_MS;
       finish(true);
-    } catch {
-      setError('That password is not right. Try again.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'That password is not right. Try again.');
     } finally {
       setChecking(false);
     }
@@ -74,7 +81,7 @@ export function ReauthProvider({ children }: { children: React.ReactNode }) {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Confirm it is you</DialogTitle>
-            <DialogDescription>{reason}. Enter your password to continue.</DialogDescription>
+            <DialogDescription>{hasPassword ? `${reason ?? ''}. Enter your password to continue.` : `${reason ?? ''}. You signed in with Google, so we check that you signed in recently.`}</DialogDescription>
           </DialogHeader>
           <form
             className="grid grid-cols-1 gap-4"
@@ -85,20 +92,22 @@ export function ReauthProvider({ children }: { children: React.ReactNode }) {
             }}
           >
             <div className="grid gap-2">
-              <Label htmlFor="reauth-password">Password</Label>
-              <Input
-                id="reauth-password"
-                type="password"
-                autoComplete="current-password"
-                autoFocus
-                value={password}
-                aria-invalid={!!error}
-                aria-describedby="reauth-error"
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setError('');
-                }}
-              />
+              {hasPassword ? <Label htmlFor="reauth-password">Password</Label> : null}
+              {hasPassword ? (
+                <Input
+                  id="reauth-password"
+                  type="password"
+                  autoComplete="current-password"
+                  autoFocus
+                  value={password}
+                  aria-invalid={!!error}
+                  aria-describedby="reauth-error"
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setError('');
+                  }}
+                />
+              ) : null}
               {error ? (
                 <p id="reauth-error" role="alert" className="text-sm text-destructive">
                   {error}

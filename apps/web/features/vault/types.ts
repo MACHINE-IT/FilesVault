@@ -148,14 +148,3 @@ export interface UpdateDocumentInput {
   reminderDays: ReminderDays | null;
 }
 
-export interface Profile {
-  name: string;
-  email: string;
-}
-
-export interface SessionInfo {
-  id: string;
-  device: string;
-  lastActiveAt: string;
-  current: boolean;
-}

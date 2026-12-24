@@ -9,7 +9,7 @@ export const accountKeys = {
   sessions: ['account', 'sessions'] as const,
 };
 
-export const useProfile = () => useQuery({ queryKey: accountKeys.profile, queryFn: api.getProfile });
+export const useProfile = () => useQuery({ queryKey: accountKeys.profile, queryFn: api.getProfile, staleTime: 60_000 });
 export const useSessions = () => useQuery({ queryKey: accountKeys.sessions, queryFn: api.listSessions });
 
 export function useUpdateProfile() {

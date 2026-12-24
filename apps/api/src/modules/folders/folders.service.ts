@@ -10,8 +10,12 @@ import {
   type CreateFolderInput,
   type FolderCategory,
   type FolderDto,
+  type TrashedFolderDto,
 } from '@lifevault/shared';
-import { type ClientSession, Connection, Model, Types } from 'mongoose';
+import mongoose, { type ClientSession, type Connection, type Model, type Types } from 'mongoose';
+
+// mongoose is a CommonJS package: its classes are read from the default import so Node's ESM loader finds them.
+const { ObjectId } = mongoose.Types;
 import { FolderTree } from '../../database/folder-tree.schema.js';
 import { Folder } from '../../database/folder.schema.js';
 
@@ -60,6 +64,31 @@ export class FoldersService {
       .sort({ position: 1, _id: 1 })
       .lean<FolderRecord[]>();
     return found.map(toDto);
+  }
+
+  /** Folders the person deleted, newest first. A subfolder that went with its parent is listed under it, not on its own. */
+  async listTrash(ownerId: string): Promise<TrashedFolderDto[]> {
+    const gone = await this.folders
+      .find({ ownerId: toId(ownerId), deletedAt: { $ne: null } })
+      .sort({ deletedAt: -1, _id: -1 })
+      .lean<FolderRecord[]>();
+    const parentIds = [...new Set(gone.filter((f) => f.trashedWith?.equals(f._id) && f.parentId).map((f) => String(f.parentId)))].map((id) => new ObjectId(id));
+    const parents = await this.folders.find({ ownerId: toId(ownerId), _id: { $in: parentIds } }, { name: 1 }).lean<Pick<Folder, '_id' | 'name'>[]>();
+    const nameOf = new Map(parents.map((p) => [p._id.toString(), p.name]));
+    return gone
+      .filter((f) => f.trashedWith?.equals(f._id))
+      .map((f) => {
+        const batch = gone.filter((x) => x.trashedWith?.equals(f._id));
+        return {
+          id: f._id.toString(),
+          name: f.name,
+          category: f.category,
+          parentName: f.parentId ? (nameOf.get(f.parentId.toString()) ?? null) : null,
+          trashedAt: (f.deletedAt ?? f.updatedAt).toISOString(),
+          subfolderCount: batch.length - 1,
+          batchIds: [f, ...batch.filter((x) => !x._id.equals(f._id))].map((x) => x._id.toString()),
+        };
+      });
   }
 
   async create(ownerId: string, input: CreateFolderInput): Promise<FolderDto> {
@@ -208,6 +237,13 @@ export class FoldersService {
     });
   }
 
+  /** Deletes everything this person has in the folder collections. Used when they delete their account. */
+  async eraseAll(ownerId: string): Promise<void> {
+    const owner = toId(ownerId);
+    await this.folders.deleteMany({ ownerId: owner });
+    await this.trees.deleteMany({ ownerId: owner });
+  }
+
   /**
    * A parent that leaves trash alone leaves the rest of its batch behind. Those folders become batches of
    * their own, so each can still be restored.
@@ -261,7 +297,7 @@ export class FoldersService {
 function toId(id: string): Types.ObjectId {
   // Anything that is not a well-formed id cannot match a folder. This also keeps query operators out.
   if (!objectIdSchema.safeParse(id).success) throw new NotFoundException(NOT_FOUND);
-  return new Types.ObjectId(id);
+  return new ObjectId(id);
 }
 
 function toDto(f: Pick<Folder, '_id' | 'name' | 'category' | 'parentId' | 'position' | 'createdAt'>): FolderDto {

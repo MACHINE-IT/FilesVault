@@ -66,3 +66,18 @@ export const folderDtoSchema = z.strictObject({
   createdAt: z.iso.datetime(),
 });
 export type FolderDto = z.infer<typeof folderDtoSchema>;
+
+/** A deleted folder as the trash list shows it. Restoring it brings back everything deleted with it. */
+export const trashedFolderDtoSchema = z.strictObject({
+  id: objectIdSchema,
+  name: z.string(),
+  category: folderCategorySchema,
+  /** Name of the folder it was in, or null for a top-level folder. */
+  parentName: z.string().nullable(),
+  trashedAt: z.iso.datetime(),
+  /** Subfolders that come back with it. */
+  subfolderCount: z.number().int(),
+  /** Ids of everything deleted together, the folder itself first. The documents module joins on these. */
+  batchIds: z.array(objectIdSchema),
+});
+export type TrashedFolderDto = z.infer<typeof trashedFolderDtoSchema>;

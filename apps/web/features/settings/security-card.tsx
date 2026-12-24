@@ -8,36 +8,18 @@ import type { z } from 'zod';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useReauth } from '@/components/reauth-provider';
 import { ApiError } from '@/features/vault/api';
 import { changePassword, MIN_PASSWORD_LENGTH, passwordChangeSchema } from '@/features/account/api';
-import { accountKeys, useRevokeSessions, useSessions } from '@/features/account/hooks';
+import { accountKeys, useProfile, useRevokeSessions, useSessions } from '@/features/account/hooks';
+import { PasswordField } from '@/features/auth/components/password-field';
+import { TwoFactorCard } from './two-factor-card';
 import { useQueryClient } from '@tanstack/react-query';
 import { vaultKeys } from '@/features/vault/hooks';
 import { formatDateTime } from '@/lib/format';
 
 type Values = z.infer<typeof passwordChangeSchema>;
-
-function Field({ id, label, error, hint, ...props }: { id: string; label: string; error?: string; hint?: string } & React.ComponentProps<typeof Input>) {
-  return (
-    <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} type="password" aria-invalid={!!error} aria-describedby={`${id}-note`} {...props} />
-      {error ? (
-        <p id={`${id}-note`} role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${id}-note`} className="text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
-}
 
 function PasswordForm() {
   const qc = useQueryClient();
@@ -60,9 +42,9 @@ function PasswordForm() {
         }
       })}
     >
-      <Field id="pw-current" label="Current password" autoComplete="current-password" error={errors.current?.message} {...form.register('current')} />
-      <Field id="pw-next" label="New password" autoComplete="new-password" hint={`At least ${MIN_PASSWORD_LENGTH} characters. A few random words works well.`} error={errors.next?.message} {...form.register('next')} />
-      <Field id="pw-confirm" label="Confirm new password" autoComplete="new-password" error={errors.confirm?.message} {...form.register('confirm')} />
+      <PasswordField id="pw-current" label="Current password" autoComplete="current-password" error={errors.current?.message} {...form.register('current')} />
+      <PasswordField id="pw-next" label="New password" autoComplete="new-password" hint={`At least ${String(MIN_PASSWORD_LENGTH)} characters. A few random words works well.`} error={errors.next?.message} {...form.register('next')} />
+      <PasswordField id="pw-confirm" label="Confirm new password" autoComplete="new-password" error={errors.confirm?.message} {...form.register('confirm')} />
       <Button type="submit" loading={form.formState.isSubmitting} className="w-fit">
         Change password
       </Button>
@@ -87,7 +69,7 @@ function Sessions() {
     <div className="grid gap-3">
       <ul className="grid gap-2">
         {sessions.data.map((s) => {
-          const Icon = s.device.toLowerCase().includes('iphone') || s.device.toLowerCase().includes('android') ? Smartphone : Laptop;
+          const Icon = /iOS|Android/.test(s.device) ? Smartphone : Laptop;
           return (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
               <span className="flex min-w-0 items-center gap-3">
@@ -120,6 +102,7 @@ function Sessions() {
 }
 
 export function SecurityCard() {
+  const hasPassword = useProfile().data?.hasPassword ?? true;
   return (
     <>
       <Card>
@@ -128,9 +111,10 @@ export function SecurityCard() {
           <CardDescription>Choose a password you do not use anywhere else.</CardDescription>
         </CardHeader>
         <CardContent>
-          <PasswordForm />
+          {hasPassword ? <PasswordForm /> : <p className="text-sm text-muted-foreground">You sign in with Google, so there is no password to change here.</p>}
         </CardContent>
       </Card>
+      <TwoFactorCard />
       <Card>
         <CardHeader>
           <CardTitle>Where you are signed in</CardTitle>

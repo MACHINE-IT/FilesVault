@@ -9,7 +9,7 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
-  // TODO(security): add a nonce-based Content-Security-Policy (see docs/frontend-design-guidelines.md).
+  // Content-Security-Policy needs a fresh nonce per page, so it is set in proxy.ts.
 ];
 
 const nextConfig: NextConfig = {
