@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </SheetTrigger>
               <SheetContent side="left" className="bg-sidebar p-4">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
-                <SheetDescription className="sr-only">Navigate between sections of LifeVault.</SheetDescription>
+                <SheetDescription className="sr-only">Navigate between sections of FilesVault.</SheetDescription>
                 <Brand />
                 <NavLinks onNavigate={() => setMenuOpen(false)} />
               </SheetContent>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { MAX_FOLDER_DEPTH } from '@lifevault/shared';
+import { MAX_FOLDER_DEPTH } from '@filesvault/shared';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';

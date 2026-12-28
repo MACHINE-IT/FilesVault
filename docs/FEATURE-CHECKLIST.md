@@ -1,4 +1,4 @@
-# LifeVault: Feature checklist
+# FilesVault: Feature checklist
 
 Every feature, screen and function, in every phase. Keep it current: update a line in the same change that changes the feature.
 Last updated: 2026-12-23.
@@ -11,17 +11,17 @@ Last updated: 2026-12-23.
 
 ## 1. Accounts and sign-in
 
-- [ ] Sign-up screen with profile fields · UI: to do · Backend: to do (fields still to be decided)
-- [ ] Login screen with email and password · UI: to do · Backend: to do (only a placeholder page exists)
-- [ ] Google sign-up and login · UI: to do · Backend: to do
-- [ ] Email verification: sent, confirm and resend screens · UI: to do · Backend: to do
-- [ ] Forgot password screen · UI: to do · Backend: to do
-- [ ] Reset password screen · UI: to do · Backend: to do
-- [ ] Sign out · UI: partly · Backend: to do (menu item only goes to the placeholder)
-- [ ] Route protection: signed-out visitors cannot open the app · UI: to do · Backend: to do
-- [ ] Login lockout after repeated failures, with a clear message · UI: to do · Backend: to do
-- [ ] Generic wording that does not reveal whether an account exists · UI: to do · Backend: to do
-- [ ] 2FA with TOTP: set up, verify at login, recovery codes (optional) · UI: to do · Backend: to do (Phase 1 or later is undecided)
+- [x] Sign-up screen: name, email, password (12 or more characters) · UI: done · Backend: done
+- [x] Login screen with email and password · UI: done · Backend: done
+- [ ] Google sign-up and login · UI: done · Backend: done, but untested: it switches on when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set
+- [x] Email verification: sent, confirm and resend screens · UI: done · Backend: done (links print in the API terminal until Resend is added at the end)
+- [x] Forgot password screen · UI: done · Backend: done
+- [x] Reset password screen · UI: done · Backend: done (signs out every other device)
+- [x] Sign out · UI: done · Backend: done
+- [x] Route protection: signed-out visitors cannot open the app · UI: done (`proxy.ts`, a convenience) · Backend: done (the API checks every request)
+- [x] Login lockout after repeated failures, with a clear message · UI: done · Backend: done (5 wrong passwords in 15 minutes, locked for 15)
+- [x] Generic wording that does not reveal whether an account exists · UI: done · Backend: done
+- [x] 2FA with TOTP: set up with QR code, verify at login, recovery codes, turn off · UI: done · Backend: done
 
 ## 2. App layout and navigation
 
@@ -51,22 +51,22 @@ Last updated: 2026-12-23.
 
 ## 4. Folders
 
-- [ ] Predefined category folders · UI: done · Backend: to do (must be created for each new account)
+- [ ] Predefined category folders · UI: done · Backend: done (7 starter folders are created for each new account); the web pages still show sample data
 - [ ] Folders page: a card for each top-level folder, with its document and subfolder counts · UI: done · Backend: to do
-- [ ] Folder tree inside each folder: open and close in place, thread lines · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
+- [ ] Folder tree inside each folder: open and close in place, thread lines · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
 - [ ] Breadcrumbs · UI: done · Backend: to do
-- [ ] Create folder, with type · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
-- [ ] Folder icon on every folder row in the tree: adds a subfolder right there · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
-- [ ] Nested subfolders, 10 levels, same type as the parent · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
-- [ ] Folders keep the order they were added · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
+- [ ] Create folder, with type · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
+- [ ] Folder icon on every folder row in the tree: adds a subfolder right there · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
+- [ ] Nested subfolders, 10 levels, same type as the parent · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
+- [ ] Folders keep the order they were added · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
 - [ ] Drag and drop to reorder folders · UI: to do · Backend: to do (later; the `position` field is ready. Needs a keyboard and button way to do the same: Move up, Move down)
 - [ ] Drag and drop a folder or document into another folder · UI: to do · Backend: to do (later; the Move dialog does this today)
 - [x] Arrow keys in the tree: up, down, open, close, Home, End · UI: done · Backend: not needed
 - [x] Open all and close all, remembered while the tab is open · UI: done · Backend: not needed
-- [ ] Limit of 500 folders per person · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
-- [ ] Rename folder · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
-- [ ] Delete folder: subfolders and documents go to trash with it, with Undo · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
-- [ ] Move a folder, with everything in it, to another folder or the top level · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
+- [ ] Limit of 500 folders per person · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
+- [ ] Rename folder · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
+- [ ] Delete folder: subfolders and documents go to trash with it, with Undo · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
+- [ ] Move a folder, with everything in it, to another folder or the top level · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
 - [ ] Folder-specific detail fields · UI: done · Backend: to do (rules are in `packages/shared`)
 
 ## 5. Documents
@@ -110,9 +110,9 @@ Last updated: 2026-12-23.
 ## 8. Trash and storage
 
 - [ ] Trash list, showing the folder each file came from · UI: done · Backend: to do
-- [ ] Restore a folder with its whole structure, empty subfolders included · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
+- [ ] Restore a folder with its whole structure, empty subfolders included · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
 - [ ] Restore one document out of a deleted folder · UI: done · Backend: to do
-- [ ] Delete a folder permanently, after entering the password · UI: done · Backend: partly (service and tests ready in `apps/api`; routes need login)
+- [ ] Delete a folder permanently, after entering the password · UI: done · Backend: API done and tested; the web pages still use sample data until documents are built
 - [ ] Delete permanently, after entering the password · UI: done · Backend: to do
 - [ ] Empty the whole trash · UI: to do · Backend: to do
 - [ ] Automatic permanent delete after 30 days · UI: not needed · Backend: to do
@@ -123,43 +123,45 @@ Last updated: 2026-12-23.
 
 - [ ] Activity page, newest first, with a filter · UI: done · Backend: to do
 - [ ] Log cannot be edited or deleted · UI: done · Backend: to do
-- [ ] Records: login and failed login · UI: done · Backend: to do
+- [ ] Records: login and failed login · UI: done · Backend: to do (needs the activity log built with documents)
 - [ ] Records: password change · UI: done · Backend: to do
 - [ ] Records: upload, view, download, replace, delete · UI: done · Backend: to do
 - [ ] Records: edit, move, trash, restore, folder changes, export · UI: done · Backend: to do
 
 ## 10. Settings
 
-- [ ] Edit profile name · UI: done · Backend: to do
+- [x] Edit profile name · UI: done · Backend: done
 - [ ] Change email address · UI: to do · Backend: to do (not in the brief)
-- [ ] Change password · UI: done · Backend: to do
-- [ ] List of signed-in devices · UI: done · Backend: to do
-- [ ] Sign out one device or all other devices · UI: done · Backend: to do
-- [ ] Ask for the password again before sensitive actions · UI: done · Backend: to do
-- [ ] Export my data · UI: done · Backend: to do (details only, not the files)
-- [ ] Delete account · UI: done · Backend: to do
+- [x] Change password · UI: done · Backend: done (signs out the other devices)
+- [x] List of signed-in devices · UI: done · Backend: done
+- [x] Sign out one device or all other devices · UI: done · Backend: done
+- [x] Ask for the password again before sensitive actions · UI: done · Backend: done (the server enforces it for 5 minutes)
+- [x] Export my data · UI: done · Backend: done (profile and folders for now; documents and activity follow)
+- [x] Delete account · UI: done · Backend: done (erases the account, sessions and folders; documents and files follow)
 - [ ] Theme and reminder settings · UI: done · Backend: to do
 
 ## 11. Security
 
 - [ ] Private bucket, no public links · UI: not needed · Backend: to do
 - [ ] Short-lived presigned links for upload and download · UI: not needed · Backend: to do
-- [ ] Ownership check on every request · UI: not needed · Backend: to do
+- [ ] Ownership check on every request · UI: not needed · Backend: partly (done for accounts and folders, to do for documents)
 - [ ] HTTPS and HSTS · UI: not needed · Backend: partly (HSTS header is set; needs deployment)
 - [ ] Encryption at rest · UI: not needed · Backend: to do
 - [ ] File checks: size, type, magic bytes, safe file name, random storage key · UI: not needed · Backend: to do
 - [ ] SHA-256 checksum for each file · UI: not needed · Backend: to do
-- [ ] Argon2id password hashing · UI: not needed · Backend: to do
-- [ ] Revocable sessions in httpOnly cookies · UI: not needed · Backend: to do
-- [ ] Routes protected by default · UI: not needed · Backend: to do (`@Public()` exists, the auth guard does not)
-- [ ] CSRF protection · UI: not needed · Backend: to do
-- [ ] Rate limiting · UI: not needed · Backend: partly (global limit only; stricter limits for login and upload to do)
-- [ ] Login lockout · UI: not needed · Backend: to do
+- [x] Argon2id password hashing · UI: not needed · Backend: done
+- [x] Revocable sessions in httpOnly cookies · UI: not needed · Backend: done
+- [x] Routes protected by default · UI: not needed · Backend: done (`@Public()` opts out)
+- [x] CSRF protection · UI: not needed · Backend: done (origin check, JSON only, SameSite cookies)
+- [x] Rate limiting · UI: not needed · Backend: done for sign-in, sign-up, reset and 2FA (upload limits come with uploads). Behind a proxy, check the real client address header is trusted
+- [x] Login lockout · UI: not needed · Backend: done
 - [x] Helmet and strict CORS · UI: not needed · Backend: done
-- [ ] Input validation with Zod on every route · UI: partly · Backend: partly (shared rules exist, no feature routes yet)
+- [ ] Input validation with Zod on every route · UI: partly · Backend: partly (done for accounts and folders, to do for documents)
 - [ ] NoSQL injection protection · UI: not needed · Backend: to do
 - [x] Errors never expose internals · UI: done · Backend: done
-- [ ] Content Security Policy · UI: to do · Backend: to do
+- [x] Content Security Policy (nonce per page, set in `proxy.ts`) · UI: done · Backend: Helmet
+- [x] Passwords encrypted in the browser on top of HTTPS, plain ones refused · UI: done · Backend: done
+- [x] New passwords found in known data breaches are refused · UI: done · Backend: done
 - [ ] No Aadhaar or PAN fields or extraction (keep it that way) · UI: done · Backend: to do (applies to schemas not yet written)
 - [ ] Database and storage backups · UI: not needed · Backend: to do
 - [ ] Privacy notice and DPDP review · UI: to do · Backend: to do
@@ -193,4 +195,4 @@ Last updated: 2026-12-23.
 - [ ] DigiLocker integration
 - [ ] Emergency access
 
-Aadhaar is out of scope. LifeVault never stores or extracts Aadhaar or PAN numbers.
+Aadhaar is out of scope. FilesVault never stores or extracts Aadhaar or PAN numbers.

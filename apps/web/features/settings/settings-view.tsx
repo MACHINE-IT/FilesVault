@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { useSyncExternalStore } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -26,8 +27,14 @@ const THEMES = [
   { value: 'system', label: 'System', icon: Monitor },
 ] as const;
 
+const noSubscription = () => () => {};
+
 export function SettingsView() {
   const { theme, setTheme } = useTheme();
+  // The saved theme lives in the browser, so the server cannot know it. Marking a button before
+  // hydration would not match the server's HTML.
+  const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
+  const selectedTheme = hydrated ? theme : undefined;
   const email = useProfile().data?.email;
   const summary = useSummary();
   const reminder = useReminderDays();
@@ -51,7 +58,7 @@ export function SettingsView() {
         <CardContent>
           <div role="group" aria-label="Theme" className="flex flex-wrap gap-2">
             {THEMES.map(({ value, label, icon: Icon }) => (
-              <Button key={value} variant={theme === value ? 'default' : 'outline'} aria-pressed={theme === value} onClick={() => setTheme(value)}>
+              <Button key={value} variant={selectedTheme === value ? 'default' : 'outline'} aria-pressed={selectedTheme === value} onClick={() => setTheme(value)}>
                 <Icon aria-hidden /> {label}
               </Button>
             ))}
@@ -62,7 +69,7 @@ export function SettingsView() {
       <Card>
         <CardHeader>
           <CardTitle>Expiry reminders</CardTitle>
-          <CardDescription>We email you before a document expires.</CardDescription>
+          <CardDescription>Choose how early to be reminded. Reminder emails are not sent yet.</CardDescription>
         </CardHeader>
         <CardContent>
           <form

@@ -1,4 +1,4 @@
-import { MAX_FOLDER_DEPTH, categoryMetadataSchemas, type FolderCategory } from '@lifevault/shared';
+import { MAX_FOLDER_DEPTH, categoryMetadataSchemas, type FolderCategory } from '@filesvault/shared';
 import type { VaultFolder } from './types';
 
 /** Pure helpers over the flat folder list the API returns. They need only these fields. */

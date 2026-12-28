@@ -6,7 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import type { ApiError } from '@lifevault/shared';
+import type { ApiError } from '@filesvault/shared';
 import type { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
 
@@ -31,14 +31,36 @@ export class AllExceptionsFilter implements ExceptionFilter {
       this.logger.error({ requestId, path: request.path, err: String(exception) });
     }
 
+    const issues = isHttp && statusCode < 500 ? validationMessages(exception) : undefined;
     const body: ApiError = {
       statusCode,
-      // eslint-disable-next-line security/detect-object-injection -- numeric enum reverse lookup, not user-controlled
-      code: HttpStatus[statusCode] ?? 'ERROR',
-      message: isHttp && statusCode < 500 ? exception.message : 'Something went wrong',
+      code: (isHttp ? customCode(exception) : undefined) ?? defaultCode(statusCode),
+      message: issues?.[0] ?? (isHttp && statusCode < 500 ? exception.message : 'Something went wrong'),
       requestId,
+      ...(issues ? { details: issues } : {}),
     };
 
     response.status(statusCode).json(body);
   }
+}
+
+/** A stable machine-readable code that a route chose on purpose, e.g. REAUTH_REQUIRED. */
+function customCode(exception: HttpException): string | undefined {
+  const response = exception.getResponse();
+  if (typeof response === 'object' && 'code' in response && typeof response.code === 'string') return response.code;
+  return undefined;
+}
+
+function defaultCode(statusCode: number): string {
+  // eslint-disable-next-line security/detect-object-injection -- numeric enum reverse lookup, not user-controlled
+  return HttpStatus[statusCode] ?? 'ERROR';
+}
+
+/** Validation failures carry one message per problem. The first becomes the message, all of them go in `details`. */
+function validationMessages(exception: HttpException): string[] | undefined {
+  const response = exception.getResponse();
+  if (typeof response === 'object' && 'message' in response && Array.isArray(response.message)) {
+    return response.message.filter((m): m is string => typeof m === 'string');
+  }
+  return undefined;
 }

@@ -3,8 +3,8 @@
  * Replace `api.ts` calls with fetch('/api/v1/...') once the backend modules exist; nothing else should change.
  * All values here are fictional sample data.
  */
-import { DEFAULT_QUOTA_BYTES, FOLDER_POSITION_STEP, type FolderCategory } from '@lifevault/shared';
-import type { ActivityEntry, Profile, ReminderDays, SessionInfo, VaultDocument, VaultFolder } from './types';
+import { DEFAULT_QUOTA_BYTES, FOLDER_POSITION_STEP, type FolderCategory } from '@filesvault/shared';
+import type { ActivityEntry, ReminderDays, VaultDocument, VaultFolder } from './types';
 
 const DAY = 86_400_000;
 const PDF = 'application/pdf' as const;
@@ -107,12 +107,6 @@ function createDb() {
     ] as ActivityEntry[],
     quotaBytes: DEFAULT_QUOTA_BYTES,
     reminderDays: 30 as ReminderDays,
-    profile: { name: 'Alex Sample', email: 'alex@example.com' } as Profile,
-    sessions: [
-      { id: 's1', device: 'Chrome on macOS', lastActiveAt: new Date().toISOString(), current: true },
-      { id: 's2', device: 'Safari on iPhone', lastActiveAt: daysFromNow(-1), current: false },
-      { id: 's3', device: 'Firefox on Windows', lastActiveAt: daysFromNow(-12), current: false },
-    ] as SessionInfo[],
     /** Files uploaded in this tab, so preview and download work before real storage exists. Older versions are keyed `${id}@${version}`. */
     files: new Map<string, File>(),
   };

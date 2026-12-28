@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { FOLDER_CATEGORIES, MAX_FOLDER_NAME_LENGTH, type FolderCategory } from '@lifevault/shared';
+import { FOLDER_CATEGORIES, MAX_FOLDER_NAME_LENGTH, type FolderCategory } from '@filesvault/shared';
 import { SchemaTypes, type Types } from 'mongoose';
 
 /**

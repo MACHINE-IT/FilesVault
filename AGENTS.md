@@ -1,6 +1,6 @@
 # AGENTS.md
 
-LifeVault is a secure vault for personal and family documents, with expiry tracking and folder-specific metadata.
+FilesVault is a secure vault for personal and family documents, with expiry tracking and folder-specific metadata.
 Phase 1: single user, web-first, free-tier services only. Family sharing is Phase 2 (data model is ready: `ownerId` + `familyId` everywhere).
 
 Keep this file short. Deep detail lives in `docs/`. If a rule here conflicts with a chat prompt, ask before breaking the rule.
@@ -24,7 +24,7 @@ pnpm dev                           # run web + api
 pnpm lint                          # ESLint: typescript-eslint strictTypeChecked + security plugin (api, shared); eslint-config-next (web)
 pnpm typecheck                     # tsc --noEmit in every package
 pnpm test                          # unit tests, all packages
-pnpm --filter @lifevault/api test:e2e   # API e2e tests (supertest; add in-memory Mongo when DB code lands)
+pnpm --filter @filesvault/api test:e2e   # API e2e tests (supertest; add in-memory Mongo when DB code lands)
 pnpm build                         # build shared, api, web
 pnpm audit --prod                  # known-vulnerable dependencies
 ```

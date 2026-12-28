@@ -19,6 +19,10 @@ Better Auth owns `user`, `session`, `account`, and `verification`. Extend the us
 
 | Collection | Notes |
 |---|---|
+| `loginAttempts` | failed sign-ins per HMAC of the email, with a TTL. No addresses stored |
+| `reauthStamps` | when a session last entered its password, with a TTL |
+| `rateLimit` | Better Auth's counters, per client address and route |
+| `twoFactor` | Better Auth: encrypted TOTP secret and hashed recovery codes |
 | `folders` | `ownerId`, `familyId`, `parentId`, `ancestorIds[]` (bounded), `name`, `nameKey`, `category`, `position`, `deletedAt`, `trashedWith`. See "The folder tree" |
 | `folderTrees` | one per owner: `ownerId`, `version`. Makes changes to one tree run one at a time |
 | `documents` | `ownerId`, `familyId`, `folderId`, `title`, `notes`, `tags[]` (bounded), `currentVersionId`, `metadata`, `expiryDate`, `reminderDaysBefore`, `mimeType`, `sizeBytes`, `scanStatus`, `deletedAt`, `trashedWithFolder` |

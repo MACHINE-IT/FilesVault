@@ -1,4 +1,4 @@
-import { MAX_FOLDER_DEPTH } from '@lifevault/shared';
+import { MAX_FOLDER_DEPTH } from '@filesvault/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as api from './api';
 import { childrenOf } from './folders';

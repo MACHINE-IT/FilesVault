@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import { CheckCircle2, FileText, RotateCcw, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { ALLOWED_MIME_TYPES, MAX_FILE_BYTES } from '@lifevault/shared';
+import { ALLOWED_MIME_TYPES, MAX_FILE_BYTES } from '@filesvault/shared';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { ApiError } from '@/features/vault/api';
 import * as api from './api';
 
 export const accountKeys = {
@@ -9,7 +10,7 @@ export const accountKeys = {
   sessions: ['account', 'sessions'] as const,
 };
 
-export const useProfile = () => useQuery({ queryKey: accountKeys.profile, queryFn: api.getProfile });
+export const useProfile = () => useQuery({ queryKey: accountKeys.profile, queryFn: api.getProfile, staleTime: 60_000 });
 export const useSessions = () => useQuery({ queryKey: accountKeys.sessions, queryFn: api.listSessions });
 
 export function useUpdateProfile() {
@@ -32,6 +33,10 @@ export function useRevokeSessions() {
       toast.success(id === 'others' ? 'Signed out of your other devices' : 'Signed out of that device');
       return qc.invalidateQueries({ queryKey: accountKeys.sessions });
     },
-    onError: () => toast.error('Could not sign out. Try again in a moment.'),
+    onError: (err) => {
+      // The password dialog handles this one.
+      if (err instanceof ApiError && err.code === 'REAUTH_REQUIRED') return;
+      toast.error('Could not sign out. Try again in a moment.');
+    },
   });
 }

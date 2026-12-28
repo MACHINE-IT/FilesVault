@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { MAX_FOLDER_NAME_LENGTH, FOLDER_CATEGORIES, folderNameSchema, type FolderCategory } from '@lifevault/shared';
+import { MAX_FOLDER_NAME_LENGTH, FOLDER_CATEGORIES, folderNameSchema, type FolderCategory } from '@filesvault/shared';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';

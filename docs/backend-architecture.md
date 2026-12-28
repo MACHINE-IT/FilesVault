@@ -89,6 +89,36 @@ Storage sits behind a `StorageProvider` interface (presign upload and download, 
 - Quota changes use a single conditional atomic update, not read-then-write.
 - Background jobs are idempotent: running twice must not double-send reminders or double-delete.
 
+## 8a. Accounts and sessions
+
+- Better Auth is mounted as a raw Express route (`/api/auth/*splat`) **before** the JSON body parser. `main.ts` creates the app with `bodyParser: false` and `app.setup.ts` adds the parser afterwards.
+- Sessions are rows in MongoDB, found by an httpOnly, SameSite=Lax cookie (`filesvault.*`, Secure in production). The cookie cache is off, so revoking a session takes effect on the next request.
+- `AuthGuard` is global. A route is open only with `@Public()`. On every change (anything but GET) it requires the `Origin` header to equal `WEB_ORIGIN`, rejects `sec-fetch-site: cross-site`, and requires JSON.
+- `@FreshSession()` marks sensitive routes. They need a password check in the last 5 minutes (`POST /me/verify-password`, stored in `reauthStamps` with a TTL). The server enforces it; the web dialog only asks.
+- `GET /me/export`, `DELETE /me/sessions*` and permanent folder delete are `@FreshSession()`.
+- Better Auth routes the web app does not use are switched off (`disabledPaths` in `auth.factory.ts`), so they cannot skip these checks.
+- Account deletion needs the password. A Google-only account needs a sign-in from the last 5 minutes.
+- `/api/auth/*` bodies must state their length and are limited to 100 KB. Sign-up names follow the shared `personNameSchema`.
+- Sensitive actions go to `auditLogs` (append-only: who, what, IP, user agent; never passwords, emails or names): sign-in, failed sign-in, password change, permanent folder delete, account deletion. Entries stay after an account is deleted. **Open:** decide how long to keep them.
+- Passwords are Argon2id. Accounts are never linked automatically between providers (it prevents pre-hijacking).
+- Lockout (`lockout.service.ts`): 5 wrong passwords in 15 minutes locks that address for 15 minutes. It keys on an HMAC of the email, so unknown addresses behave the same and no addresses are stored. Trade-off: someone who knows an address can lock it; resetting the password still works.
+- Sign-up for an existing address answers the same as a new one, and the owner gets an email instead.
+- Rate limits are stored in the database, so they work with more than one server. The client address is Express's `request.ip`, passed to Better Auth in a header only the API sets. `TRUSTED_PROXY_HOPS` says how many proxies to believe (required in production). The Next.js rewrite does not add the visitor's address: it passes on whatever `X-Forwarded-For` arrives, so only the hosting edge in front of it can be believed. After the first deployment, send a made-up `X-Forwarded-For` (through the web address and straight to the API address) and check that the `ip` in `auditLogs` is your real one.
+- Email goes through `MailProvider`. Development prints links in the API terminal. Production refuses to start until a real provider (Resend) exists.
+- Deleting an account runs `AccountDataService.erase`. Every new module that stores user data must add its erasure there.
+
+### Passwords in transit
+
+HTTPS is the protection. On top of it, the browser encrypts every password field (`password`, `currentPassword`, `newPassword`) so it is not readable in the Network tab, proxy logs or a saved trace.
+
+- The key pair is made once with `node scripts/generate-password-key.mjs`. The private key is in the API's `.env` (`PASSWORD_PRIVATE_KEY`); the public key is in the web app's (`PASSWORD_PUBLIC_KEY`) and reaches the browser with the page, so there is no separate request. A public key is not a secret.
+- The browser seals each password with a one-off AES-GCM key wrapped by RSA-OAEP, adding the server time and a random nonce (`apps/web/lib/seal.ts`).
+- The API opens it just before Better Auth checks it (`password-seal.ts`); stored hashes are unchanged (Argon2id). It refuses plain passwords, values older than 2 minutes and reused nonces.
+- Used nonces live in memory. Before running more than one API instance, move them to shared storage. A restart forgets them, so a request captured in the last 2 minutes could be sent again once.
+- To change the key: make a new pair, update both files and restart both apps.
+- This does not stop malicious script or a keylogger on the page; the Content Security Policy is the defence there.
+- New passwords are checked against Have I Been Pwned (`PASSWORD_BREACH_CHECK`, on by default). If that service cannot be reached, sign-up and password changes fail until it can.
+
 ## 9. Configuration and secrets
 
 - All env vars are validated at startup with Zod. The app refuses to boot with missing or malformed config.

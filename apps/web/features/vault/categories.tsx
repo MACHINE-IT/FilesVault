@@ -1,5 +1,5 @@
 import { Car, FolderOpen, GraduationCap, HeartPulse, House, Landmark, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
-import type { FolderCategory } from '@lifevault/shared';
+import type { FolderCategory } from '@filesvault/shared';
 import { cn } from '@/lib/utils';
 
 interface CategoryMeta {
