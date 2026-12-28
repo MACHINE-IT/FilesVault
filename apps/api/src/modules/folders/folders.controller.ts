@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Req } from '@nestjs/common';
 import {
   createFolderSchema,
   moveFolderSchema,
@@ -7,7 +7,9 @@ import {
   type CreateFolderInput,
   type FolderDto,
   type TrashedFolderDto,
-} from '@lifevault/shared';
+} from '@filesvault/shared';
+import type { Request } from 'express';
+import { AuditService } from '../audit/audit.service.js';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator.js';
 import { FreshSession } from '../auth/fresh-session.decorator.js';
 import { FoldersService } from './folders.service.js';
@@ -17,7 +19,10 @@ const id = { schema: objectIdSchema } as const;
 /** Thin on purpose: the owner comes from the session, everything else is the service's job. */
 @Controller('folders')
 export class FoldersController {
-  constructor(private readonly folders: FoldersService) {}
+  constructor(
+    private readonly folders: FoldersService,
+    private readonly audit: AuditService,
+  ) {}
 
   @Get()
   list(@CurrentUser() user: AuthUser): Promise<FolderDto[]> {
@@ -62,7 +67,8 @@ export class FoldersController {
   @Delete(':id/permanent')
   @HttpCode(204)
   @FreshSession()
-  purge(@CurrentUser() user: AuthUser, @Param('id', id) folderId: string): Promise<void> {
-    return this.folders.purge(user.id, folderId);
+  async purge(@CurrentUser() user: AuthUser, @Param('id', id) folderId: string, @Req() request: Request): Promise<void> {
+    await this.folders.purge(user.id, folderId);
+    await this.audit.record({ action: 'folder_delete', userId: user.id, targetId: folderId, ip: request.ip, userAgent: request.headers['user-agent'] });
   }
 }

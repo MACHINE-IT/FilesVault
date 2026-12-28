@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { useReauth } from '@/components/reauth-provider';
 import { ApiError } from '@/features/vault/api';
 import { deleteAccount, exportData } from '@/features/account/api';
+import { useProfile } from '@/features/account/hooks';
 import { leaveTo } from '@/lib/navigate';
 
 const CONFIRM_WORD = 'DELETE';
@@ -20,12 +21,14 @@ function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // Google-only accounts have no password; the server then asks for a recent sign-in.
+  const hasPassword = useProfile().data?.hasPassword ?? true;
 
   async function submit() {
     setBusy(true);
     setError('');
     try {
-      await deleteAccount(password);
+      await deleteAccount(hasPassword ? password : undefined);
       toast.success('Your account and documents were deleted');
       leaveTo('/login');
     } catch (err) {
@@ -68,19 +71,25 @@ function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             <Input id="delete-word" autoComplete="off" value={word} onChange={(e) => setWord(e.target.value)} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="delete-password">Your password</Label>
-            <Input
-              id="delete-password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              aria-invalid={!!error}
-              aria-describedby="delete-error"
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setError('');
-              }}
-            />
+            {hasPassword ? (
+              <>
+                <Label htmlFor="delete-password">Your password</Label>
+                <Input
+                  id="delete-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  aria-invalid={!!error}
+                  aria-describedby="delete-error"
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setError('');
+                  }}
+                />
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">You sign in with Google. To delete your account you must have signed in within the last 5 minutes.</p>
+            )}
             {error ? (
               <p id="delete-error" role="alert" className="text-sm text-destructive">
                 {error}
@@ -91,7 +100,7 @@ function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
               Cancel
             </Button>
-            <Button type="submit" variant="destructive" loading={busy} disabled={word !== CONFIRM_WORD || !password}>
+            <Button type="submit" variant="destructive" loading={busy} disabled={word !== CONFIRM_WORD || (hasPassword && !password)}>
               Delete my account
             </Button>
           </DialogFooter>
@@ -107,14 +116,17 @@ export function DataCard() {
   const [deleting, setDeleting] = useState(false);
 
   async function download() {
-    if (!(await reauth.confirm('Exporting your data'))) return;
-    setExporting(true);
     try {
-      const data = await exportData();
+      let data: Record<string, unknown> | undefined;
+      const confirmed = await reauth.run('Exporting your data', async () => {
+        setExporting(true);
+        data = await exportData();
+      });
+      if (!confirmed) return;
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `lifevault-export-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `filesvault-export-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       URL.revokeObjectURL(url);
       toast.success('Your data was exported');

@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { InjectConnection } from '@nestjs/mongoose';
+import { Types, type Connection } from 'mongoose';
 import { FoldersService } from '../folders/folders.service.js';
 
 /** One folder per category, in the order they appear. "custom" is left out: people add those themselves. */
@@ -18,7 +20,10 @@ const STARTER_FOLDERS = [
  */
 @Injectable()
 export class AccountDataService {
-  constructor(private readonly folders: FoldersService) {}
+  constructor(
+    private readonly folders: FoldersService,
+    @InjectConnection() private readonly connection: Connection,
+  ) {}
 
   /** Every new account starts with the starter folders. */
   async provision(userId: string): Promise<void> {
@@ -29,5 +34,8 @@ export class AccountDataService {
 
   async erase(userId: string): Promise<void> {
     await this.folders.eraseAll(userId);
+    // Better Auth removes the user, sessions and accounts, but not the two-factor plugin's secret and codes.
+    await this.connection.collection('twoFactor').deleteMany({ userId: new Types.ObjectId(userId) });
+    // The audit log stays: it has ids, addresses and times only. How long to keep it is a legal decision.
   }
 }

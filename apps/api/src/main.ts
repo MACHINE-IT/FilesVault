@@ -14,7 +14,7 @@ async function bootstrap() {
   configureApp(app, env);
 
   if (env.NODE_ENV !== 'production') {
-    const config = new DocumentBuilder().setTitle('LifeVault API').setVersion('1').build();
+    const config = new DocumentBuilder().setTitle('FilesVault API').setVersion('1').build();
     SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
   }
 

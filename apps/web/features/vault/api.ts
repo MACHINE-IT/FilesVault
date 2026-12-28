@@ -20,7 +20,7 @@ import {
   uniqueFolderName,
   type AllowedMimeType,
   type FolderCategory,
-} from '@lifevault/shared';
+} from '@filesvault/shared';
 import { db, folderWithCount, logActivity, newId, type FolderRecord } from './mock-db';
 import { matchesText } from './document-list';
 import { childrenOf, depthOf, droppedMetadataKeys, heightOf, pathTo, subtreeIds } from './folders';

@@ -6,7 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import type { ApiError } from '@lifevault/shared';
+import type { ApiError } from '@filesvault/shared';
 import type { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
 

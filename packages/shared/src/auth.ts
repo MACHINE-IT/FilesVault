@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HIDDEN_CHARACTERS } from './text.js';
 
 export const MIN_PASSWORD_LENGTH = 12;
 export const MAX_PASSWORD_LENGTH = 128;
@@ -14,10 +15,6 @@ export const SEAL_MAX_AGE_MS = 2 * 60_000;
 /** `<meta>` names the web app uses to hand the page its public key and the server's time. */
 export const PASSWORD_KEY_META = 'lv-password-key';
 export const SERVER_TIME_META = 'lv-server-time';
-
-/** Characters that never belong in a name: controls, invisible and bidirectional marks. */
-// eslint-disable-next-line no-control-regex -- the point is to match these characters
-const HIDDEN_CHARACTERS = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/;
 
 export const personNameSchema = z
   .string()

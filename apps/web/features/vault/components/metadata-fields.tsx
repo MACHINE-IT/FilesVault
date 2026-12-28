@@ -1,4 +1,4 @@
-import { categoryMetadataSchemas, type FolderCategory } from '@lifevault/shared';
+import { categoryMetadataSchemas, type FolderCategory } from '@filesvault/shared';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { METADATA_LABELS } from '../categories';

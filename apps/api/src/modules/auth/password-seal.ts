@@ -1,6 +1,6 @@
 import { constants, createDecipheriv, createPrivateKey, privateDecrypt, type KeyObject } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { PASSWORD_FIELDS, SEALED_PREFIX, SEAL_MAX_AGE_MS, MAX_SEALED_PASSWORD_LENGTH } from '@lifevault/shared';
+import { PASSWORD_FIELDS, SEALED_PREFIX, SEAL_MAX_AGE_MS, MAX_SEALED_PASSWORD_LENGTH } from '@filesvault/shared';
 import { z } from 'zod';
 import type { Env } from '../../config/env.js';
 import { APP_ENV } from './auth.tokens.js';

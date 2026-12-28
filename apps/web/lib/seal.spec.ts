@@ -1,5 +1,5 @@
 import { constants, createDecipheriv, generateKeyPairSync, privateDecrypt } from 'node:crypto';
-import { PASSWORD_KEY_META, SERVER_TIME_META } from '@lifevault/shared';
+import { PASSWORD_KEY_META, SERVER_TIME_META } from '@filesvault/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });

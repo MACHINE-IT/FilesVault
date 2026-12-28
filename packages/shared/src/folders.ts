@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { folderCategorySchema } from './categories.js';
 import { objectIdSchema } from './ids.js';
+import { HIDDEN_CHARACTERS } from './text.js';
 
 /** Folder tree rules, shared so the API (which enforces them) and the web app (which explains them) agree. */
 export const MAX_FOLDER_DEPTH = 10;
@@ -13,18 +14,12 @@ export const MAX_FOLDER_NAME_LENGTH = 60;
  */
 export const FOLDER_POSITION_STEP = 1024;
 
-/**
- * Control characters and text-direction overrides are refused: they are invisible, and can make one
- * name look like another. Emoji and every script are fine.
- */
-const INVISIBLE_OR_REVERSING = /[\p{Cc}\p{Zl}\p{Zp}\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
-
 export const folderNameSchema = z
   .string()
   .trim()
   .min(1, 'Enter a folder name.')
   .max(MAX_FOLDER_NAME_LENGTH, `Use ${String(MAX_FOLDER_NAME_LENGTH)} characters or fewer.`)
-  .refine((name) => !INVISIBLE_OR_REVERSING.test(name), 'Remove the hidden characters from the name.')
+  .refine((name) => !HIDDEN_CHARACTERS.test(name), 'Remove the hidden characters from the name.')
   .transform((name) => name.normalize('NFC'));
 
 /** What "the same name" means: "Lab Reports" and "lab reports" cannot sit side by side. */

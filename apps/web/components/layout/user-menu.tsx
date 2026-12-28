@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { LogOut, Settings } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { clearExpanded } from '@/features/vault/expanded-folders';
@@ -43,9 +44,16 @@ export function UserMenu() {
           onSelect={(e) => {
             e.preventDefault();
             setLeaving(true);
-            clearExpanded();
-            // A full page load, not a client navigation: it also empties every in-memory copy of the person's data.
-            void signOut().finally(() => leaveTo('/login'));
+            void signOut()
+              .then(() => {
+                clearExpanded();
+                // A full page load, not a client navigation: it also empties every in-memory copy of the person's data.
+                leaveTo('/login');
+              })
+              .catch((err: unknown) => {
+                setLeaving(false);
+                toast.error(err instanceof Error ? err.message : 'Could not sign out. Try again in a moment.');
+              });
           }}
         >
           <LogOut aria-hidden /> {leaving ? 'Signing out…' : 'Sign out'}

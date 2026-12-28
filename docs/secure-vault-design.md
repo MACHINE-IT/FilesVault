@@ -1,4 +1,4 @@
-# LifeVault: Secure vault design (draft for review)
+# FilesVault: Secure vault design (draft for review)
 
 Date: 2026-12-24. No code has been written for this. Read with [india-compliance-checklist.md](india-compliance-checklist.md).
 
@@ -40,7 +40,7 @@ document key   --encrypts--> one file version, its details, its extracted text
 
 ## 3. Recovery [Proposed]
 
-- **Recovery key:** created at setup, shown once, printable. The user re-enters part of it, and ticks "I understand LifeVault cannot recover my files".
+- **Recovery key:** created at setup, shown once, printable. The user re-enters part of it, and ticks "I understand FilesVault cannot recover my files".
 - **No email recovery of files.** Resetting the account password restores sign-in, not the files.
 - **Family recovery contacts:** needs a second account, so build it with family sharing (Phase 2). Design: the Vault Key is wrapped for the contact's public key; release needs a request, a 7-day wait and notice to the owner, who can cancel. Honest limit: a dishonest server and contact acting together could open the vault. A 2-of-3 split between contacts reduces this.
 - Lost passphrase, recovery key and contacts means the files are gone.

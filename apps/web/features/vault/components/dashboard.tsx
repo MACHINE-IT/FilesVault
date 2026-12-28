@@ -95,7 +95,7 @@ export function Dashboard() {
               </CardHeader>
               <CardContent>
                 {summary.data.expired.length + summary.data.expiringSoon.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Nothing is expiring soon. We will remind you before anything does.</p>
+                  <p className="text-sm text-muted-foreground">Nothing is expiring soon.</p>
                 ) : (
                   <ul className="grid gap-1">
                     {[...summary.data.expired, ...summary.data.expiringSoon].map((d) => (

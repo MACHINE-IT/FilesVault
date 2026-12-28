@@ -6,6 +6,9 @@ const PUBLIC_PATHS = ['/login', '/sign-up', '/verify-email', '/email-verified', 
 /** Screens that make no sense once signed in. The email links are not here: they must work either way. */
 const SIGNED_OUT_ONLY = ['/login', '/sign-up', '/forgot-password'];
 
+// Server-side only, the same address next.config.ts forwards /api to.
+const API_URL = process.env.API_URL ?? 'http://localhost:4000';
+
 const matches = (path: string, list: string[]) => list.some((p) => path === p || path.startsWith(`${p}/`));
 
 /**
@@ -20,6 +23,8 @@ function contentSecurityPolicy(nonce: string): string {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
+    // The PDF preview shows the person's own file from a blob: address inside a frame.
+    "frame-src 'self' blob:",
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",
@@ -44,20 +49,37 @@ function withPolicy(request: NextRequest): NextResponse {
 }
 
 /**
- * A quick gate for the browser: signed-out visitors go to /login, signed-in ones skip the sign-in screens.
- * It only checks that a session cookie exists. It cannot tell if the session is still valid, so it is a
- * convenience and never the protection. The API checks the session on every request (AuthGuard).
+ * Asks the API whether the session behind the cookie still works. A cookie can outlive its session (signed out
+ * from another device, password reset, expiry). Trusting the cookie alone would send that browser from /login to
+ * the dashboard and straight back, forever. No answer counts as signed out: the sign-in screen is the safe place.
  */
-export function proxy(request: NextRequest) {
+async function hasLiveSession(request: NextRequest): Promise<boolean> {
+  const headers = new Headers({ cookie: request.headers.get('cookie') ?? '' });
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  if (forwardedFor) headers.set('x-forwarded-for', forwardedFor); // the API's rate limit counts per visitor
+  try {
+    const response = await fetch(`${API_URL}/api/v1/me`, { headers, cache: 'no-store', signal: AbortSignal.timeout(3000) });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A quick gate for the browser: signed-out visitors go to /login, signed-in ones skip the sign-in screens.
+ * For most screens it only checks that a session cookie exists, so it is a convenience and never the protection:
+ * the API checks the session on every request (AuthGuard).
+ */
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const hasSession = getSessionCookie(request, { cookiePrefix: 'lifevault' }) !== null;
+  const hasSession = getSessionCookie(request, { cookiePrefix: 'filesvault' }) !== null;
 
   if (!hasSession && !matches(pathname, PUBLIC_PATHS)) {
     const url = new URL('/login', request.url);
     if (pathname !== '/') url.searchParams.set('next', pathname + search);
     return NextResponse.redirect(url);
   }
-  if (hasSession && matches(pathname, SIGNED_OUT_ONLY)) return NextResponse.redirect(new URL('/dashboard', request.url));
+  if (hasSession && matches(pathname, SIGNED_OUT_ONLY) && (await hasLiveSession(request))) return NextResponse.redirect(new URL('/dashboard', request.url));
   return withPolicy(request);
 }
 

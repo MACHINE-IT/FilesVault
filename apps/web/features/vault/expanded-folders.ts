@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
  * Which folders are open in the tree. Shared by every page and kept for this browser tab, so going into a
  * folder and back does not close everything. Holds folder ids only, never names or document details.
  */
-const KEY = 'lifevault:expanded-folders';
+const KEY = 'filesvault:expanded-folders';
 const EMPTY: ReadonlySet<string> = new Set();
 const listeners = new Set<() => void>();
 let current: ReadonlySet<string> | null = null;

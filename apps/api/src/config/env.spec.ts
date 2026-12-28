@@ -34,4 +34,8 @@ describe('loadEnv', () => {
   it('does not allow printing links to the terminal in production', () => {
     expect(() => loadEnv({ ...valid, NODE_ENV: 'production' })).toThrow('MAIL_PROVIDER');
   });
+
+  it('makes production say how many proxies to trust', () => {
+    expect(() => loadEnv({ ...valid, NODE_ENV: 'production' })).toThrow('TRUSTED_PROXY_HOPS');
+  });
 });

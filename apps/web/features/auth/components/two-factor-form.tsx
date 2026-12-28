@@ -41,7 +41,7 @@ export function TwoFactorForm() {
   return (
     <AuthCard
       title={recovery ? 'Use a recovery code' : 'Two-step verification'}
-      description={recovery ? 'Enter one of the recovery codes you saved when you turned on 2FA. Each works once.' : 'Open your authenticator app and enter the 6-digit code for LifeVault.'}
+      description={recovery ? 'Enter one of the recovery codes you saved when you turned on 2FA. Each works once.' : 'Open your authenticator app and enter the 6-digit code for FilesVault.'}
       footer={
         <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
           Back to sign in

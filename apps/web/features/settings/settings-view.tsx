@@ -69,7 +69,7 @@ export function SettingsView() {
       <Card>
         <CardHeader>
           <CardTitle>Expiry reminders</CardTitle>
-          <CardDescription>We email you before a document expires.</CardDescription>
+          <CardDescription>Choose how early to be reminded. Reminder emails are not sent yet.</CardDescription>
         </CardHeader>
         <CardContent>
           <form

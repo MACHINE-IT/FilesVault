@@ -1,6 +1,6 @@
 'use client';
 
-import { TRASH_RETENTION_DAYS } from '@lifevault/shared';
+import { TRASH_RETENTION_DAYS } from '@filesvault/shared';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { subtreeIds } from '../folders';
 import { useDeleteFolder, useFolders } from '../hooks';

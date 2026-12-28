@@ -4,7 +4,7 @@ import { createContext, use, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Eye, Folder, FolderInput, FolderOpen, FolderPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { folderNameSchema, MAX_FOLDER_DEPTH, MAX_FOLDER_NAME_LENGTH } from '@lifevault/shared';
+import { folderNameSchema, MAX_FOLDER_DEPTH, MAX_FOLDER_NAME_LENGTH } from '@filesvault/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';

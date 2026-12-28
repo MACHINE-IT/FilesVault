@@ -7,8 +7,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { verifyPassword } from '@/features/account/api';
+import { ApiError } from '@/features/vault/api';
 import { accountKeys } from '@/features/account/hooks';
-import type { MeDto } from '@lifevault/shared';
+import type { MeDto } from '@filesvault/shared';
 
 /** How long a password check counts as "fresh" (docs/frontend-design-guidelines.md, "Re-authentication"). */
 const FRESH_MS = 5 * 60_000;
@@ -16,6 +17,11 @@ const FRESH_MS = 5 * 60_000;
 interface Reauth {
   /** Resolves true when the person is verified (now or recently), false if they cancel. */
   confirm: (reason: string) => Promise<boolean>;
+  /**
+   * Confirms, then runs the action. The server decides what is still fresh, so if it asks again the person
+   * is asked again, once. Resolves false if they cancel.
+   */
+  run: (reason: string, action: () => Promise<unknown>) => Promise<boolean>;
 }
 
 const ReauthContext = createContext<Reauth | null>(null);
@@ -48,7 +54,23 @@ export function ReauthProvider({ children }: { children: React.ReactNode }) {
     });
   }, [qc]);
 
-  const value = useMemo(() => ({ confirm }), [confirm]);
+  const run = useCallback(
+    async (why: string, action: () => Promise<unknown>) => {
+      if (!(await confirm(why))) return false;
+      try {
+        await action();
+      } catch (err) {
+        if (!(err instanceof ApiError) || err.code !== 'REAUTH_REQUIRED') throw err;
+        freshUntil.current = 0;
+        if (!(await confirm(why))) return false;
+        await action();
+      }
+      return true;
+    },
+    [confirm],
+  );
+
+  const value = useMemo(() => ({ confirm, run }), [confirm, run]);
 
   function finish(ok: boolean) {
     settle.current?.(ok);

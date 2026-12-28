@@ -58,7 +58,8 @@ function Sessions() {
   const reauth = useReauth();
 
   async function signOut(id: string | 'others', reason: string) {
-    if (await reauth.confirm(reason)) revoke.mutate(id);
+    // A failure is already shown by the mutation's onError.
+    await reauth.run(reason, () => revoke.mutateAsync(id)).catch(() => undefined);
   }
 
   if (sessions.isPending) return <Skeleton className="h-24" />;

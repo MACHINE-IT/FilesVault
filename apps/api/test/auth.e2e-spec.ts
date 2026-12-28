@@ -195,6 +195,7 @@ describe('Accounts and sign-in (real MongoDB)', () => {
       expect(JSON.stringify(list.body)).not.toContain('token');
 
       const current = sessions.find((s) => s.current);
+      await laptop.post('/api/v1/me/verify-password', { password: PASSWORD }).expect(204);
       await laptop.del(`/api/v1/me/sessions/${current?.id ?? ''}`).expect(400);
       const other = sessions.find((s) => !s.current);
       await laptop.del(`/api/v1/me/sessions/${other?.id ?? ''}`).expect(204);
@@ -206,6 +207,7 @@ describe('Accounts and sign-in (real MongoDB)', () => {
       const a = await signedUp(t, newEmail());
       const b = await signedUp(t, newEmail());
       const [theirs] = (await b.get('/api/v1/me/sessions')).body as { id: string }[];
+      await a.post('/api/v1/me/verify-password', { password: PASSWORD }).expect(204);
       await a.del(`/api/v1/me/sessions/${theirs.id}`).expect(404);
       await b.get('/api/v1/me').expect(200);
     });
@@ -215,6 +217,7 @@ describe('Accounts and sign-in (real MongoDB)', () => {
       const laptop = await signedUp(t, email);
       const phone = t.browser();
       await phone.post('/api/auth/sign-in/email', { email, password: PASSWORD });
+      await laptop.post('/api/v1/me/verify-password', { password: PASSWORD }).expect(204);
       await laptop.del('/api/v1/me/sessions').expect(204);
       await phone.get('/api/v1/me').expect(401);
       await laptop.get('/api/v1/me').expect(200);
@@ -235,6 +238,7 @@ describe('Accounts and sign-in (real MongoDB)', () => {
       await b.del(`/api/v1/folders/${id}/permanent`).expect(403); // a wrong guess unlocks nothing
       await b.post('/api/v1/me/verify-password', { password: PASSWORD }).expect(204);
       await b.del(`/api/v1/folders/${id}/permanent`).expect(204);
+      expect(await raw.db().collection('auditLogs').countDocuments({ action: 'folder_delete', targetId: id })).toBe(1);
     });
 
     it('updates the name, and rejects unknown fields', async () => {
@@ -247,6 +251,7 @@ describe('Accounts and sign-in (real MongoDB)', () => {
 
     it('exports the profile and folders', async () => {
       const b = await signedUp(t, newEmail());
+      await b.post('/api/v1/me/verify-password', { password: PASSWORD }).expect(204);
       const res = await b.get('/api/v1/me/export').expect(200);
       expect(res.body.profile.email).toBeTruthy();
       expect(res.body.folders).toHaveLength(7);
@@ -327,6 +332,111 @@ describe('Accounts and sign-in (real MongoDB)', () => {
       expect(await raw.db().collection('folderTrees').countDocuments({ ownerId: owner })).toBe(0);
       expect(await raw.db().collection('user').countDocuments({ email })).toBe(0);
       expect(await raw.db().collection('session').countDocuments({ userId: owner })).toBe(0);
+    });
+  });
+
+  describe('security rules found in review', () => {
+    const logged = async (email: string) => {
+      const user = await raw.db().collection('user').findOne({ email });
+      const rows = await raw.db().collection('auditLogs').find({ userId: user?._id }).sort({ createdAt: 1 }).toArray();
+      return rows.map((row) => row.action as string);
+    };
+
+    it('never deletes an account without the password, even right after sign-in', async () => {
+      const email = newEmail();
+      const b = await signedUp(t, email);
+      const res = await b.post('/api/auth/delete-user', {}).expect(400);
+      expect(res.body.code).toBe('PASSWORD_REQUIRED');
+      await b.post('/api/auth/delete-user', { password: '' }).expect(400);
+      await b.get('/api/v1/me').expect(200);
+    });
+
+    it('lets a Google-only person delete the account only right after signing in', async () => {
+      const email = newEmail();
+      const b = await signedUp(t, email);
+      const user = await raw.db().collection('user').findOne({ email });
+      await raw.db().collection('account').deleteMany({ userId: user?._id }); // no password, as with Google
+      const sessions = raw.db().collection('session');
+      await sessions.updateMany({ userId: user?._id }, { $set: { createdAt: new Date(Date.now() - 6 * 60_000) } });
+      const late = await b.post('/api/auth/delete-user', {}).expect(400);
+      expect(late.body.code).toBe('REAUTH_REQUIRED');
+      await sessions.updateMany({ userId: user?._id }, { $set: { createdAt: new Date() } });
+      await b.post('/api/auth/delete-user', {}).expect(200);
+    });
+
+    it('removes the two-factor secret with the account', async () => {
+      const email = newEmail();
+      const b = await signedUp(t, email);
+      await b.post('/api/auth/two-factor/enable', { password: PASSWORD }).expect(200);
+      const user = await raw.db().collection('user').findOne({ email });
+      expect(await raw.db().collection('twoFactor').countDocuments({ userId: user?._id })).toBe(1);
+      await b.post('/api/auth/delete-user', { password: PASSWORD }).expect(200);
+      expect(await raw.db().collection('twoFactor').countDocuments({ userId: user?._id })).toBe(0);
+      expect(await raw.db().collection('auditLogs').countDocuments({ userId: user?._id, action: 'account_delete' })).toBe(1);
+    });
+
+    it('asks for the password again before export and before signing out other devices', async () => {
+      const b = await signedUp(t, newEmail());
+      for (const res of [await b.get('/api/v1/me/export'), await b.del('/api/v1/me/sessions'), await b.del('/api/v1/me/sessions/0123456789abcdef01234567')]) {
+        expect(res.status).toBe(403);
+        expect(res.body.code).toBe('REAUTH_REQUIRED');
+      }
+    });
+
+    it('closes the library routes that would skip those checks', async () => {
+      const b = await signedUp(t, newEmail());
+      await b.post('/api/auth/verify-password', { password: PASSWORD }).expect(404);
+      await b.get('/api/auth/list-sessions').expect(404);
+      await b.post('/api/auth/revoke-other-sessions', {}).expect(404);
+      await b.post('/api/auth/update-user', { name: 'x'.repeat(500) }).expect(404);
+    });
+
+    it('limits the size of sign-in requests and checks the name', async () => {
+      const big = { name: 'N'.repeat(200_000), email: newEmail(), password: PASSWORD };
+      await t.browser().post('/api/auth/sign-up/email', big).expect(413);
+      const long = await t.browser().post('/api/auth/sign-up/email', { ...big, name: 'N'.repeat(81) }).expect(400);
+      expect(long.body.code).toBe('INVALID_NAME');
+      await t.browser().post('/api/auth/sign-up/email', { ...big, name: 'bad\u202Ename' }).expect(400);
+      const email = newEmail();
+      await t.browser().post('/api/auth/sign-up/email', { name: '  क्\u200Dष  ', email, password: PASSWORD }).expect(200);
+      expect((await raw.db().collection('user').findOne({ email }))?.name).toBe('क्\u200Dष');
+    });
+
+    it('ignores a client address that the client made up', async () => {
+      const direct = await startApp(mongo, { TRUSTED_PROXY_HOPS: '0' });
+      const email = newEmail();
+      await signedUp(t, email);
+      await direct
+        .browser()
+        .post('/api/auth/sign-in/email', { email, password: PASSWORD })
+        .set('X-Forwarded-For', '203.0.113.7')
+        .set('X-FilesVault-Client-IP', '203.0.113.8')
+        .expect(200);
+      const user = await raw.db().collection('user').findOne({ email });
+      const addresses = (await raw.db().collection('session').find({ userId: user?._id }).toArray()).map((s) => String(s.ipAddress));
+      expect(addresses.join()).not.toContain('203.0.113');
+      await direct.close();
+    });
+
+    it('records sign-ins, wrong passwords and password changes', async () => {
+      const email = newEmail();
+      const b = await signedUp(t, email);
+      await t.browser().post('/api/auth/sign-in/email', { email, password: 'wrong password here' }).expect(401);
+      await b.post('/api/auth/change-password', { currentPassword: PASSWORD, newPassword: 'a brand new passphrase 42', revokeOtherSessions: true }).expect(200);
+      // the first "login" is the email verification link, which signs the person in
+      expect(await logged(email)).toEqual(['login', 'failed_login', 'password_change']);
+    });
+
+    it('counts a two-factor sign-in once, after the code', async () => {
+      const email = newEmail();
+      const b = await signedUp(t, email);
+      const { totpURI } = (await b.post('/api/auth/two-factor/enable', { password: PASSWORD })).body as { totpURI: string };
+      await b.post('/api/auth/two-factor/verify-totp', { code: totpCode(totpURI) }).expect(200);
+      const next = t.browser();
+      await next.post('/api/auth/sign-in/email', { email, password: PASSWORD }).expect(200);
+      expect(await logged(email)).toEqual(['login']);
+      await next.post('/api/auth/two-factor/verify-totp', { code: totpCode(totpURI) }).expect(200);
+      expect(await logged(email)).toEqual(['login', 'login']);
     });
   });
 });

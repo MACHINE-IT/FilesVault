@@ -1,4 +1,4 @@
-# LifeVault: India compliance checklist (draft for review)
+# FilesVault: India compliance checklist (draft for review)
 
 Checked: 2026-12-24. This is research, not legal advice, and it may miss rules. Payments, tax and company law are not covered. Much of it comes from law-firm and commentary pages, not the Gazette. Confirm each item against the official text before launch.
 
@@ -40,7 +40,7 @@ Checked: 2026-12-24. This is research, not legal advice, and it may miss rules. 
 ## 4. Aadhaar, PAN and naming
 
 - [ ] No Aadhaar or PAN fields; remove the numbers from extracted text (design section 7).
-- [ ] Suggest uploading a masked Aadhaar. UIDAI's 2025 amendment requires masking by registered verification entities. LifeVault does not verify anyone, so it may not be one.
+- [ ] Suggest uploading a masked Aadhaar. UIDAI's 2025 amendment requires masking by registered verification entities. FilesVault does not verify anyone, so it may not be one.
 - [ ] Do not call it DigiLocker or a Digital Locker, or say copies equal originals. The 2016 Digital Locker Rules set up a licence for providers. **The README and project overview say "DigiLocker-style" and "inspired by DigiLocker", and the README is meant for a public repo. Remove both.**
 
 ## 5. Publishing on Google Play (later)
@@ -72,7 +72,7 @@ Checked: 2026-12-24. This is research, not legal advice, and it may miss rules. 
 9. Who is the Data Fiduciary: you personally, or should there be a company first? What is your liability?
 10. Is a "we cannot recover your files" term enforceable for non-technical users?
 11. Do logs and backups need to be in India?
-12. Is the name "LifeVault" free to use (trademark)?
+12. Is the name "FilesVault" free to use (trademark)?
 
 ## Sources
 

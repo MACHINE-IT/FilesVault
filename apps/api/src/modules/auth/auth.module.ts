@@ -5,6 +5,8 @@ import type { Connection } from 'mongoose';
 import { loadEnv, type Env } from '../../config/env.js';
 import { LoginAttempt, LoginAttemptSchema } from '../../database/login-attempt.schema.js';
 import { ReauthStamp, ReauthStampSchema } from '../../database/reauth-stamp.schema.js';
+import { AuditModule } from '../audit/audit.module.js';
+import { AuditService } from '../audit/audit.service.js';
 import { FoldersModule } from '../folders/folders.module.js';
 import { MailModule } from '../mail/mail.module.js';
 import { MailService } from '../mail/mail.service.js';
@@ -21,6 +23,7 @@ import { ReauthService } from './reauth.service.js';
 @Module({
   imports: [
     MailModule,
+    AuditModule,
     FoldersModule,
     MongooseModule.forFeature([
       { name: LoginAttempt.name, schema: LoginAttemptSchema },
@@ -37,8 +40,8 @@ import { ReauthService } from './reauth.service.js';
     AccountDataService,
     {
       provide: AUTH,
-      inject: [APP_ENV, getConnectionToken(), MailService, LockoutService, AccountDataService, PasswordSealService],
-      useFactory: async (env: Env, connection: Connection, mail: MailService, lockout: LockoutService, data: AccountDataService, seal: PasswordSealService) => {
+      inject: [APP_ENV, getConnectionToken(), MailService, LockoutService, AccountDataService, PasswordSealService, AuditService],
+      useFactory: async (env: Env, connection: Connection, mail: MailService, lockout: LockoutService, data: AccountDataService, seal: PasswordSealService, audit: AuditService) => {
         const db = connection.getClient().db(connection.name);
         await ensureAuthIndexes(db);
         return createAuth({
@@ -48,6 +51,7 @@ import { ReauthService } from './reauth.service.js';
           mail,
           lockout,
           seal,
+          audit,
           onUserCreated: (id) => data.provision(id),
           onUserDeleted: (id) => data.erase(id),
           rateLimit: env.NODE_ENV !== 'test',

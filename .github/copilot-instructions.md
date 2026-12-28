@@ -1,6 +1,6 @@
 # Copilot instructions
 
-LifeVault is a vault for personal and family documents. Security comes before speed.
+FilesVault is a vault for personal and family documents. Security comes before speed.
 
 - Read `AGENTS.md` first. Its "Always", "Ask first" and "Never" lists are binding.
 - Read the guideline file in `docs/` for the area you are changing.

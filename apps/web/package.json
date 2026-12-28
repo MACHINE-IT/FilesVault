@@ -1,5 +1,5 @@
 {
-  "name": "@lifevault/web",
+  "name": "@filesvault/web",
   "version": "0.0.0",
   "private": true,
   "scripts": {
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",
-    "@lifevault/shared": "workspace:*",
+    "@filesvault/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.9",
     "better-auth": "1.7.31",
     "class-variance-authority": "^0.7.1",

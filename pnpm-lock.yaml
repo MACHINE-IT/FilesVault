@@ -38,7 +38,7 @@ importers:
 
   apps/api:
     dependencies:
-      '@lifevault/shared':
+      '@filesvault/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@nestjs/common':
@@ -120,7 +120,7 @@ importers:
       '@hookform/resolvers':
         specifier: ^7.0.22
         version: 7.0.24(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
-      '@lifevault/shared':
+      '@filesvault/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@tanstack/react-query':

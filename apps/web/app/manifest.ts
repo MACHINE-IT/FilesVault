@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next';
 /** Lets the app be added to a phone's home screen. There is no service worker, so it still needs a connection. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'LifeVault',
-    short_name: 'LifeVault',
+    name: 'FilesVault',
+    short_name: 'FilesVault',
     description: 'A secure vault for your personal and family documents',
     start_url: '/dashboard',
     display: 'standalone',

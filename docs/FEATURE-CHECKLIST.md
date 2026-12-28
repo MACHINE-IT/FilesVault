@@ -1,4 +1,4 @@
-# LifeVault: Feature checklist
+# FilesVault: Feature checklist
 
 Every feature, screen and function, in every phase. Keep it current: update a line in the same change that changes the feature.
 Last updated: 2026-12-23.
@@ -195,4 +195,4 @@ Last updated: 2026-12-23.
 - [ ] DigiLocker integration
 - [ ] Emergency access
 
-Aadhaar is out of scope. LifeVault never stores or extracts Aadhaar or PAN numbers.
+Aadhaar is out of scope. FilesVault never stores or extracts Aadhaar or PAN numbers.

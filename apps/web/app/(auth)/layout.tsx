@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <span className="inline-flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <ShieldCheck className="size-6" aria-hidden />
           </span>
-          <p className="text-2xl font-semibold">LifeVault</p>
+          <p className="text-2xl font-semibold">FilesVault</p>
           <p className="text-sm text-muted-foreground">A safe place for the documents that matter.</p>
         </div>
         {/* The forms read the address bar (next, token, email), which needs a Suspense boundary. */}

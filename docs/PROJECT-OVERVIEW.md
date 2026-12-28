@@ -1,11 +1,11 @@
-# LifeVault: Project Overview
+# FilesVault: Project Overview
 
 Start here if you are new to the project. This file explains what we are building, why we made the main decisions, and where everything else lives.
 Last updated: 2026-12-23. For the status of every feature, see [FEATURE-CHECKLIST.md](FEATURE-CHECKLIST.md).
 
 ## 1. What it is
 
-LifeVault is a secure vault for personal and family documents, inspired by DigiLocker. Users store documents (medical, vehicle, property, education, finance, insurance, personal, custom) in folders. Each folder category has its own metadata (for example vehicle number or policy number), and documents can carry expiry dates with reminders.
+FilesVault is a secure vault for personal and family documents, inspired by DigiLocker. Users store documents (medical, vehicle, property, education, finance, insurance, personal, custom) in folders. Each folder category has its own metadata (for example vehicle number or policy number), and documents can carry expiry dates with reminders.
 
 It is a side project and a portfolio piece. Constraints:
 

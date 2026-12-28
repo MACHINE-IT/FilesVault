@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import { X } from 'lucide-react';
-import { MAX_TAGS_PER_DOCUMENT, tagSchema } from '@lifevault/shared';
+import { MAX_TAGS_PER_DOCUMENT, tagSchema } from '@filesvault/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

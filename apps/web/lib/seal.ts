@@ -1,4 +1,4 @@
-import { PASSWORD_FIELDS, PASSWORD_KEY_META, SEALED_PREFIX, SERVER_TIME_META } from '@lifevault/shared';
+import { PASSWORD_FIELDS, PASSWORD_KEY_META, SEALED_PREFIX, SERVER_TIME_META } from '@filesvault/shared';
 
 /**
  * Encrypts every password in a request body before it is sent, so it is not readable in the Network tab,
@@ -44,7 +44,7 @@ export async function sealPasswords(body: Record<string, unknown>): Promise<Reco
   const fields = PASSWORD_FIELDS.filter((field) => typeof body[field] === 'string');
   if (fields.length === 0) return body;
   // Browsers offer encryption only on HTTPS and localhost. Never fall back to sending the password as it is.
-  if (!globalThis.crypto?.subtle) throw new Error('Open LifeVault over HTTPS to sign in.');
+  if (!globalThis.crypto?.subtle) throw new Error('Open FilesVault over HTTPS to sign in.');
 
   const publicKey = pageValue(PASSWORD_KEY_META);
   if (!publicKey) throw new Error(UNAVAILABLE);

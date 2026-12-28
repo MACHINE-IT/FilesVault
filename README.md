@@ -1,4 +1,4 @@
-# LifeVault
+# FilesVault
 
 A secure vault for personal and family documents (DigiLocker-style) with expiry reminders.
 Phase 1: single user, web-first, free-tier services only.
@@ -37,15 +37,16 @@ Check the API: http://localhost:4000/api/v1/health and Swagger at http://localho
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
-pnpm --filter @lifevault/api test:e2e   # starts a real MongoDB in memory; the first run downloads it
+pnpm --filter @filesvault/api test:e2e   # starts a real MongoDB in memory; the first run downloads it
 pnpm audit --prod
 ```
 
 ## Next steps
 
-1. `git init`, first commit, add gitleaks pre-commit and CI.
-2. `cd apps/web && pnpm dlx shadcn@latest init` (see `docs/frontend-design-guidelines.md`).
-3. ~~Auth~~ done (`docs/backend-architecture.md`, "Accounts and sessions").
-4. Database schemas (`docs/database-guidelines.md`), then storage, documents, expiry reminders.
+1. Add secret scanning (gitleaks pre-commit) and CI.
+2. Connect the web app's folder and document screens to the API (they still use sample data in the browser).
+3. Storage, document upload, expiry reminders (`docs/database-guidelines.md`).
+
+Done: accounts and sessions (`docs/backend-architecture.md`, "Accounts and sessions"), folder API, UI setup.
 
 Security rules: `AGENTS.md`, OWASP Cheat Sheet Series (https://cheatsheetseries.owasp.org/).

@@ -1,16 +1,20 @@
 import { betterAuth } from 'better-auth';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { mongodbAdapter } from 'better-auth/adapters/mongodb';
 import { haveIBeenPwned } from 'better-auth/plugins/haveibeenpwned';
 import { twoFactor } from 'better-auth/plugins/two-factor';
-import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, emailSchema } from '@lifevault/shared';
+import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, HIDDEN_CHARACTERS, MAX_NAME_LENGTH, emailSchema, personNameSchema } from '@filesvault/shared';
 import type { Db, MongoClient } from 'mongodb';
 import { z } from 'zod';
+import { CLIENT_IP_HEADER } from '../../common/auth-request.js';
 import type { Env } from '../../config/env.js';
+import type { AuditService } from '../audit/audit.service.js';
 import type { MailService } from '../mail/mail.service.js';
 import type { LockoutService } from './lockout.service.js';
 import type { PasswordSealService } from './password-seal.js';
+import { auditPlugin, clientOf } from './audit.plugin.js';
 import { hashPassword, verifyPassword } from './password.js';
+import { REAUTH_MS } from './reauth.service.js';
 
 export const AUTH_BASE_PATH = '/api/auth';
 
@@ -21,6 +25,7 @@ export interface AuthDeps {
   mail: MailService;
   lockout: LockoutService;
   seal: PasswordSealService;
+  audit: AuditService;
   /** Runs once for every new account, however it was created. */
   onUserCreated: (userId: string) => Promise<void>;
   /** Removes everything the app stores about the person. Runs after the account itself is gone. */
@@ -34,19 +39,19 @@ const bodyWithEmail = z.object({ email: emailSchema });
 const minutes = (ms: number) => Math.max(1, Math.ceil(ms / 60_000));
 
 /**
- * Better Auth for LifeVault. Decisions (see docs/backend-architecture.md, "Accounts and sessions"):
+ * Better Auth for FilesVault. Decisions (see docs/backend-architecture.md, "Accounts and sessions"):
  * - Sessions are rows in MongoDB, referenced by a signed httpOnly cookie. Nothing is cached, so a revoked session stops working at once.
  * - Passwords: Argon2id, 12 to 128 characters.
  * - Email must be verified before the first sign-in, and sign-up gives the same answer for new and existing addresses.
  * - Accounts are never linked automatically: a Google sign-in cannot take over a password account (OWASP: account pre-hijacking).
  */
 export function createAuth(deps: AuthDeps) {
-  const { env, mail, lockout, seal } = deps;
+  const { env, mail, lockout, seal, audit } = deps;
   const google = env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET ? { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } : null;
   const isProduction = env.NODE_ENV === 'production';
 
   return betterAuth({
-    appName: 'LifeVault',
+    appName: 'FilesVault',
     baseURL: env.WEB_ORIGIN,
     basePath: AUTH_BASE_PATH,
     secret: env.BETTER_AUTH_SECRET,
@@ -63,7 +68,10 @@ export function createAuth(deps: AuthDeps) {
       resetPasswordTokenExpiresIn: 60 * 60,
       password: { hash: hashPassword, verify: verifyPassword },
       sendResetPassword: ({ user, url }) => mail.sendPasswordReset(user, url),
-      onPasswordReset: ({ user }) => mail.sendPasswordChanged(user),
+      onPasswordReset: async ({ user }, request) => {
+        await audit.record({ action: 'password_change', userId: user.id, ...clientOf(request?.headers) });
+        await mail.sendPasswordChanged(user);
+      },
       onExistingUserSignUp: ({ user }) => mail.sendSignUpAttempt(user),
     },
 
@@ -87,16 +95,32 @@ export function createAuth(deps: AuthDeps) {
     user: {
       deleteUser: {
         enabled: true,
-        afterDelete: (user) => deps.onUserDeleted(user.id),
+        afterDelete: async (user, request) => {
+          await audit.record({ action: 'account_delete', userId: user.id, ...clientOf(request?.headers) });
+          await deps.onUserDeleted(user.id);
+        },
       },
     },
 
     advanced: {
-      cookiePrefix: 'lifevault',
+      cookiePrefix: 'filesvault',
       useSecureCookies: isProduction,
       defaultCookieAttributes: { httpOnly: true, sameSite: 'lax', secure: isProduction },
-      ipAddress: { ipAddressHeaders: ['x-forwarded-for'] },
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
     },
+
+    // Library routes the web app does not use. They would skip the password re-check, the shared input rules
+    // or the lockout. The API's own `auth.api` calls still work.
+    disabledPaths: [
+      '/verify-password',
+      '/list-sessions',
+      '/revoke-session',
+      '/revoke-sessions',
+      '/revoke-other-sessions',
+      '/list-accounts',
+      '/update-user',
+      '/update-session',
+    ],
 
     rateLimit: {
       enabled: deps.rateLimit ?? true,
@@ -121,10 +145,12 @@ export function createAuth(deps: AuthDeps) {
 
     plugins: [
       twoFactor({
-        issuer: 'LifeVault',
+        issuer: 'FilesVault',
         totpOptions: { digits: 6, period: 30 },
         backupCodeOptions: { amount: 10, length: 10 },
       }),
+      // After twoFactor, so a sign-in still waiting for its second step is not counted as one.
+      auditPlugin(audit),
       // Refuses new passwords found in known breaches. Only 5 characters of a SHA-1 hash leave the server.
       haveIBeenPwned({
         enabled: env.PASSWORD_BREACH_CHECK === 'on',
@@ -150,6 +176,31 @@ export function createAuth(deps: AuthDeps) {
             });
           }
         }
+        // Deleting an account needs proof that it is the owner, not only a signed-in browser.
+        if (ctx.path === '/delete-user') {
+          const found = await getSessionFromCtx(ctx);
+          if (found) {
+            const account = await ctx.context.internalAdapter.findCredentialAccount(found.user.id);
+            const password = (opened || (ctx.body as { password?: unknown } | undefined))?.password;
+            if (account?.password) {
+              if (typeof password !== 'string' || password === '') {
+                throw new APIError('BAD_REQUEST', { code: 'PASSWORD_REQUIRED', message: 'Enter your password to delete your account.' });
+              }
+            } else if (Date.now() - found.session.createdAt.getTime() > REAUTH_MS) {
+              // Google only: there is no password, so the sign-in itself has to be recent.
+              throw new APIError('BAD_REQUEST', { code: 'REAUTH_REQUIRED', message: 'For your safety, sign out and sign in again, then retry.' });
+            }
+          }
+        }
+
+        // The library accepts any name of any length. Apply the same rules as the rest of the app.
+        if (ctx.path === '/sign-up/email') {
+          const input = (opened || ctx.body) as Record<string, unknown>;
+          const name = personNameSchema.safeParse(input.name);
+          if (!name.success) throw new APIError('BAD_REQUEST', { code: 'INVALID_NAME', message: name.error.issues[0]?.message ?? 'Check your name.' });
+          return { context: { body: { ...input, name: name.data, image: undefined } } };
+        }
+
         // Hands the opened password to Better Auth in place of the sealed one.
         return opened ? { context: { body: opened } } : undefined;
       }),
@@ -168,12 +219,23 @@ export function createAuth(deps: AuthDeps) {
     },
 
     databaseHooks: {
-      user: { create: { after: async (user) => deps.onUserCreated(user.id) } },
+      user: {
+        create: {
+          // Google sends its own name, which skips the sign-up rules above.
+          before: (user) => Promise.resolve({ data: { ...user, name: tidyName(user.name) } }),
+          after: async (user) => deps.onUserCreated(user.id),
+        },
+      },
     },
   });
 }
 
 export type Auth = ReturnType<typeof createAuth>;
+
+function tidyName(name: string): string {
+  const visible = Array.from(name).filter((c) => !HIDDEN_CHARACTERS.test(c)).join('');
+  return visible.trim().slice(0, MAX_NAME_LENGTH) || 'FilesVault user';
+}
 
 /**
  * A link made while signing in has no landing page of its own (the sign-in screen sends none, so it can carry on

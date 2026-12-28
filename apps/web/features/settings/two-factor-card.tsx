@@ -71,10 +71,10 @@ function RecoveryCodes({ codes, onSaved, finishLabel }: { codes: string[]; onSav
   const text = codes.join('\n');
 
   function download() {
-    const url = URL.createObjectURL(new Blob([`LifeVault recovery codes\nEach code works once.\n\n${text}\n`], { type: 'text/plain' }));
+    const url = URL.createObjectURL(new Blob([`FilesVault recovery codes\nEach code works once.\n\n${text}\n`], { type: 'text/plain' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'lifevault-recovery-codes.txt';
+    link.download = 'filesvault-recovery-codes.txt';
     link.click();
     URL.revokeObjectURL(url);
   }

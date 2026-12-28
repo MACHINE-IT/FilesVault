@@ -1,12 +1,13 @@
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Inject, NotFoundException, Param, Patch, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { MAX_PASSWORD_LENGTH, objectIdSchema, updateProfileSchema, verifyPasswordSchema, type MeDto, type SessionDto } from '@lifevault/shared';
+import { MAX_PASSWORD_LENGTH, objectIdSchema, updateProfileSchema, verifyPasswordSchema, type MeDto, type SessionDto } from '@filesvault/shared';
 import { fromNodeHeaders } from 'better-auth/node';
 import { APIError } from 'better-auth/api';
 import type { Request } from 'express';
 import type { Auth } from '../auth/auth.factory.js';
 import { AUTH } from '../auth/auth.tokens.js';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator.js';
+import { FreshSession } from '../auth/fresh-session.decorator.js';
 import { describeDevice } from '../auth/device.js';
 import { PasswordSealService } from '../auth/password-seal.js';
 import { REAUTH_MS, ReauthService } from '../auth/reauth.service.js';
@@ -71,6 +72,7 @@ export class MeController {
   /** The current session cannot be ended here: that is "Sign out". Session tokens never leave the server. */
   @Delete('sessions/:id')
   @HttpCode(204)
+  @FreshSession()
   async endSession(@CurrentUser() user: AuthUser, @Param('id', { schema: objectIdSchema }) id: string, @Req() request: Request): Promise<void> {
     const headers = fromNodeHeaders(request.headers);
     const target = (await this.auth.api.listSessions({ headers })).find((s) => s.id === id);
@@ -82,12 +84,14 @@ export class MeController {
 
   @Delete('sessions')
   @HttpCode(204)
+  @FreshSession()
   async endOtherSessions(@Req() request: Request): Promise<void> {
     await this.auth.api.revokeOtherSessions({ headers: fromNodeHeaders(request.headers) });
   }
 
   /** Everything stored about the person, as JSON. Files themselves are not included. */
   @Get('export')
+  @FreshSession()
   async export(@CurrentUser() user: AuthUser, @Req() request: Request) {
     return {
       exportedAt: new Date().toISOString(),

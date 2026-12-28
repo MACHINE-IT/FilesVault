@@ -1,6 +1,6 @@
-import type { AllowedMimeType, FolderCategory, ReminderDays } from '@lifevault/shared';
+import type { AllowedMimeType, FolderCategory, ReminderDays } from '@filesvault/shared';
 
-export { REMINDER_DAY_OPTIONS as REMINDER_DAYS } from '@lifevault/shared';
+export { REMINDER_DAY_OPTIONS as REMINDER_DAYS } from '@filesvault/shared';
 export type { ReminderDays };
 
 export interface VaultFolder {

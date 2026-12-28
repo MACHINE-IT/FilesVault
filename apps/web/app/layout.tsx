@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { headers } from 'next/headers';
-import { PASSWORD_KEY_META, SERVER_TIME_META } from '@lifevault/shared';
+import { PASSWORD_KEY_META, SERVER_TIME_META } from '@filesvault/shared';
 import { Providers } from '@/components/providers';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: { default: 'LifeVault', template: '%s · LifeVault' },
+  title: { default: 'FilesVault', template: '%s · FilesVault' },
   description: 'A secure vault for your personal and family documents',
 };
 

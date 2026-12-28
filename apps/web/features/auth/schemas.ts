@@ -1,4 +1,4 @@
-import { emailSchema, newPasswordSchema, personNameSchema } from '@lifevault/shared';
+import { emailSchema, newPasswordSchema, personNameSchema } from '@filesvault/shared';
 import { z } from 'zod';
 
 export const signUpSchema = z.object({ name: personNameSchema, email: emailSchema, password: newPasswordSchema });
@@ -15,7 +15,7 @@ export type SignInValues = z.infer<typeof signInSchema>;
 export function safeNext(next: string | null | undefined, fallback = '/dashboard'): string {
   if (!next?.startsWith('/')) return fallback;
   // Judge it the way the browser will: it drops tabs and newlines and reads "\" as "/", so "/\t/evil.com" leaves the site.
-  const here = 'https://lifevault.invalid';
+  const here = 'https://filesvault.invalid';
   const url = new URL(next, here);
   const path = url.pathname + url.search + url.hash;
   // "/.//evil.com" stays on this origin, but its path becomes "//evil.com", which leaves the site.

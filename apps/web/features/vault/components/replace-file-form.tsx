@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ALLOWED_MIME_TYPES, MAX_FILE_BYTES } from '@lifevault/shared';
+import { ALLOWED_MIME_TYPES, MAX_FILE_BYTES } from '@filesvault/shared';
 import { toast } from 'sonner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';

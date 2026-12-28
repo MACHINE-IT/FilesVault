@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { resendVerification } from '../api';
-import { emailSchema } from '@lifevault/shared';
+import { emailSchema } from '@filesvault/shared';
 import { AuthCard } from './auth-card';
 import { FormError } from './form-error';
 import { TextField } from './text-field';

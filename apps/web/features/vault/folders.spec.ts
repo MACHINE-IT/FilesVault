@@ -1,4 +1,4 @@
-import { MAX_FOLDER_DEPTH } from '@lifevault/shared';
+import { MAX_FOLDER_DEPTH } from '@filesvault/shared';
 import { describe, expect, it } from 'vitest';
 import { canHaveSubfolder, childrenOf, depthOf, droppedMetadataKeys, flattenTree, heightOf, moveBlocker, pathTo, subtreeIds } from './folders';
 import type { VaultFolder } from './types';

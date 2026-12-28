@@ -11,7 +11,7 @@ import {
   type FolderCategory,
   type FolderDto,
   type TrashedFolderDto,
-} from '@lifevault/shared';
+} from '@filesvault/shared';
 import mongoose, { type ClientSession, type Connection, type Model, type Types } from 'mongoose';
 
 // mongoose is a CommonJS package: its classes are read from the default import so Node's ESM loader finds them.

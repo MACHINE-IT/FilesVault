@@ -2,7 +2,7 @@
  * Account data access: profile, password, devices, two-factor, export and delete. Real calls:
  * `/api/v1/me/*` for what the API owns, Better Auth (`authClient`) for password, 2FA and account deletion.
  */
-import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, newPasswordSchema, personNameSchema, type MeDto, type SessionDto } from '@lifevault/shared';
+import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, newPasswordSchema, personNameSchema, type MeDto, type SessionDto } from '@filesvault/shared';
 import { z } from 'zod';
 import { ApiError } from '@/features/vault/api';
 import { api } from '@/lib/api-client';
@@ -32,7 +32,10 @@ export function authFailure(error: { code?: string; message?: string; status?: n
       return new ApiError('WRONG_PASSWORD', 'That password is not right. Try again.');
     case 'PASSWORD_COMPROMISED':
     case 'PASSWORD_NOT_SEALED':
+    case 'PASSWORD_REQUIRED':
       return new ApiError('INVALID_INPUT', error.message ?? fallback);
+    case 'REAUTH_REQUIRED':
+      return new ApiError('REAUTH_REQUIRED', error.message ?? fallback);
     case 'ACCOUNT_LOCKED':
       return new ApiError('ACCOUNT_LOCKED', error.message ?? 'Too many attempts. Try again later.');
     default:
@@ -67,8 +70,8 @@ export const revokeOtherSessions = () => api<void>('/me/sessions', { method: 'DE
 /** Everything stored about the person, as JSON. Documents join it when they are saved on the server. */
 export const exportData = () => api<Record<string, unknown>>('/me/export');
 
-export async function deleteAccount(password: string): Promise<void> {
-  const { error } = await authClient.deleteUser({ password });
+export async function deleteAccount(password?: string): Promise<void> {
+  const { error } = await authClient.deleteUser(password ? { password } : {});
   if (error) throw authFailure(error, 'Could not delete your account. Try again in a moment.');
 }
 

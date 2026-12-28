@@ -2,7 +2,7 @@ import { constants, createCipheriv, createHmac, createPrivateKey, createPublicKe
 import type { NestApplicationOptions } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { PASSWORD_FIELDS, SEALED_PREFIX } from '@lifevault/shared';
+import { PASSWORD_FIELDS, SEALED_PREFIX } from '@filesvault/shared';
 import { Test } from '@nestjs/testing';
 import type { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import request from 'supertest';

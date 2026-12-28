@@ -27,7 +27,7 @@ const AUTH_PAGES = ['/sign-up', '/verify-email', '/email-verified', '/forgot-pas
 /** Sends everyone to the sign-in page when the session has ended. One place, so every screen behaves the same. */
 function sessionEnded(): void {
   if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login') && !AUTH_PAGES.some((page) => window.location.pathname.startsWith(page))) {
-    leaveTo(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+    leaveTo(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
   }
 }
 

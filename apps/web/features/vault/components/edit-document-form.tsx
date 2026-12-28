@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { MAX_NOTES_LENGTH, MAX_TITLE_LENGTH, REMINDER_DAY_OPTIONS, type FolderCategory, type ReminderDays } from '@lifevault/shared';
+import { MAX_NOTES_LENGTH, MAX_TITLE_LENGTH, REMINDER_DAY_OPTIONS, type FolderCategory, type ReminderDays } from '@filesvault/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

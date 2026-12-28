@@ -14,6 +14,8 @@ const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    /** Proxies between the internet and the API whose X-Forwarded-For entry is believed. Required in production. */
+    TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).optional(),
     /** Public origin of the web app. The browser only ever talks to this origin (Next proxies /api). */
     WEB_ORIGIN: z.url(),
     MONGODB_URI: z.string().min(1),
@@ -32,6 +34,10 @@ const envSchema = z
   .refine((e) => (e.GOOGLE_CLIENT_ID === undefined) === (e.GOOGLE_CLIENT_SECRET === undefined), {
     path: ['GOOGLE_CLIENT_SECRET'],
     error: 'Set both Google values or neither',
+  })
+  .refine((e) => e.NODE_ENV !== 'production' || e.TRUSTED_PROXY_HOPS !== undefined, {
+    path: ['TRUSTED_PROXY_HOPS'],
+    error: 'Say how many proxies are in front of the API',
   })
   // `console` is the only provider so far. When Resend is added, production may use it and nothing else.
   .refine((e) => e.NODE_ENV !== 'production', {

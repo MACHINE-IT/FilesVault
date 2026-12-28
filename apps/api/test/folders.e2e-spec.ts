@@ -1,6 +1,6 @@
 import { getConnectionToken, MongooseModule } from '@nestjs/mongoose';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { FOLDER_POSITION_STEP, MAX_FOLDER_DEPTH, MAX_FOLDERS_PER_USER } from '@lifevault/shared';
+import { FOLDER_POSITION_STEP, MAX_FOLDER_DEPTH, MAX_FOLDERS_PER_USER } from '@filesvault/shared';
 import type { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import { type Connection, Types } from 'mongoose';
 import { FoldersModule } from '../src/modules/folders/folders.module.js';

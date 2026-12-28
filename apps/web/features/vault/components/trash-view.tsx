@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronRight, RotateCcw, Trash2 } from 'lucide-react';
-import { TRASH_RETENTION_DAYS } from '@lifevault/shared';
+import { TRASH_RETENTION_DAYS } from '@filesvault/shared';
 import { useReauth } from '@/components/reauth-provider';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';

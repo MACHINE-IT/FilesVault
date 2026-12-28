@@ -3,7 +3,7 @@
  * Replace `api.ts` calls with fetch('/api/v1/...') once the backend modules exist; nothing else should change.
  * All values here are fictional sample data.
  */
-import { DEFAULT_QUOTA_BYTES, FOLDER_POSITION_STEP, type FolderCategory } from '@lifevault/shared';
+import { DEFAULT_QUOTA_BYTES, FOLDER_POSITION_STEP, type FolderCategory } from '@filesvault/shared';
 import type { ActivityEntry, ReminderDays, VaultDocument, VaultFolder } from './types';
 
 const DAY = 86_400_000;
